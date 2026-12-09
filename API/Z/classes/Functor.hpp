@@ -94,7 +94,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 			Z_INLINE Functor(r (* function)(p...)) Z_NOTHROW
-			: call(Callers::function()), destroy(Z_NULL)
+			: call(function ? Callers::function() : Z_NULL), destroy(Z_NULL)
 				{target.function = function;}
 
 
@@ -104,7 +104,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(o *object, m function) Z_NOTHROW
-			: call(Callers::object_member_function()), destroy(Z_NULL)
+			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
 				{
 				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
 				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(object));
@@ -117,7 +117,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(const o &object, m function) Z_NOTHROW
-			: call(Callers::object_member_function()), destroy(Z_NULL)
+			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
 				{
 				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
 				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(&object));
@@ -125,7 +125,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 			Z_INLINE Functor(const ObjectMemberFunction<r(p...)> &object_member_function) Z_NOTHROW
-			: call(Callers::object_member_function()), destroy(Z_NULL)
+			: call(object_member_function.function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
 				{
 				target.object_member_function.function = object_member_function.function;
 				target.object_member_function.object   = object_member_function.object;
