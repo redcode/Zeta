@@ -3,7 +3,7 @@
 # |__   / |  ___|___  ___|/   \
 #   /  /__|  __|   |  |  /  -  \
 #  /______|_____|  |__| /__/ \__\
-# Copyright (C) 2006-2025 Manuel Sainz de Baranda y Goñi.
+# Copyright (C) 2006-2026 Manuel Sainz de Baranda y Goñi.
 # # Released under the terms of the GNU Lesser General Public License v3.
 
 find_package(Sphinx REQUIRED)
@@ -31,6 +31,8 @@ if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION)
 		WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
 		COMMENT "Generating documentation in HTML format for ${PROJECT_NAME}")
 
+	unset(_html_theme_option)
+
 	add_custom_target(
 		${PROJECT_NAME}-Documentation-HTML ALL
 		DEPENDS "${_html_documentation_output}")
@@ -38,6 +40,8 @@ if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION)
 	install(DIRECTORY "${_html_documentation_output}/"
 		DESTINATION "${CMAKE_INSTALL_DOCDIR}/documentation"
 		COMPONENT ${PROJECT_NAME}_Documentation)
+
+	unset(_html_documentation_output)
 endif()
 
 if(${PROJECT_NAME}_WITH_PDF_DOCUMENTATION)
@@ -70,6 +74,8 @@ if(${PROJECT_NAME}_WITH_PDF_DOCUMENTATION)
 		MAIN_DEPENDENCY "${_latex_documentation_output}"
 		WORKING_DIRECTORY "${_latex_documentation_output}"
 		COMMENT "Generating documentation in PDF format for ${PROJECT_NAME}")
+
+	unset(_latex_documentation_output)
 
 	add_custom_target(
 		${PROJECT_NAME}-Documentation-PDF ALL
