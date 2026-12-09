@@ -122,7 +122,7 @@ The [`--config`](https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdopti
 
 ## License
 
-Copyright © 2006-2025 Manuel Sainz de Baranda y Goñi.
+Copyright © 2006-2026 Manuel Sainz de Baranda y Goñi.
 
 <img src="https://zxe.io/software/Zeta/assets/images/lgplv3.svg" height="70" width="160" align="right">
 
