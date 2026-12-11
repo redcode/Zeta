@@ -26,9 +26,11 @@ Released under the terms of the GNU Lesser General Public License v3. */
 			private:
 			typedef r (* Call)(const Functor *, typename Type<p>::to_forwardable...);
 			typedef void (* Destroy)(Functor *);
+			typedef void *(* Clone)(const void *);
 
 			Call	call;
 			Destroy destroy;
+			Clone	clone;
 
 			union {	r (* function)(p...);
 
@@ -41,6 +43,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 						id  object;
 					} object_selector;
 #				endif
+
+				void *heap;
 			} target;
 
 			struct Callers {
@@ -78,23 +82,46 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #				endif
 
 
+				template <class l>
+				static Z_INLINE Call lambda() Z_NOTHROW
+					{
+					return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
+						{return (*static_cast<l *>(functor->target.heap))(arguments...);};
+					}
+
+
+				template <class l>
+				static Z_INLINE Destroy lambda_destroy() Z_NOTHROW
+					{
+					return [](Functor *functor)
+						{delete static_cast<l *>(functor->target.heap);};
+					}
+
+
+				template <class l>
+				static Z_INLINE Clone lambda_clone() Z_NOTHROW
+					{
+					return [](const void *source) -> void *
+						{return new l(*static_cast<const l *>(source));};
+					}
+
 			};
+
 
 			public:
 
-
 			Z_CT(CPP11) Functor() Z_NOTHROW
-			: call(Z_NULL), destroy(Z_NULL) {}
+			: call(Z_NULL), destroy(Z_NULL), clone(Z_NULL) {}
 
 
 #			ifdef Z_NULLPTR
 				Z_CT(CPP11) Functor(NullPtr) Z_NOTHROW
-				: call(Z_NULL), destroy(Z_NULL) {}
+				: call(Z_NULL), destroy(Z_NULL), clone(Z_NULL) {}
 #			endif
 
 
 			Z_INLINE Functor(r (* function)(p...)) Z_NOTHROW
-			: call(function ? Callers::function() : Z_NULL), destroy(Z_NULL)
+			: call(function ? Callers::function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{target.function = function;}
 
 
@@ -104,7 +131,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(o *object, m function) Z_NOTHROW
-			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
+			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
 				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
 				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(object));
@@ -117,7 +144,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(const o &object, m function) Z_NOTHROW
-			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
+			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
 				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
 				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(&object));
@@ -125,7 +152,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 			Z_INLINE Functor(const ObjectMemberFunction<r(p...)> &object_member_function) Z_NOTHROW
-			: call(object_member_function.function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL)
+			: call(object_member_function.function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
 				target.object_member_function.function = object_member_function.function;
 				target.object_member_function.object   = object_member_function.object;
@@ -138,14 +165,28 @@ Released under the terms of the GNU Lesser General Public License v3. */
 					TypeIsConvertible<o, r(*)(p...)>::value
 				>::type>
 				Z_INLINE Functor(const o &object) Z_NOTHROW
-				: call(Callers::function()), destroy(Z_NULL)
+				: call(Callers::function()), destroy(Z_NULL), clone(Z_NULL)
 					{target.function = (r(*)(p...))object;} // TODO: cast
+
+
+#				if Z_HAS(TypeIsCallable)
+					template <class l, bool = true, class e = typename TypeIf<
+						Type<l>::is_class		  &&
+						TypeIsCallable<l, r(p...)>::value &&
+						!TypeIsConvertible<l, r(*)(p...)>::value
+					>::type>
+					Z_INLINE Functor(const l &lambda) Z_NOTHROW
+					:	call   (Callers::template lambda	<l>()),
+						destroy(Callers::template lambda_destroy<l>()),
+						clone  (Callers::template lambda_clone	<l>())
+						{target.heap = new l(lambda);}
+#				endif
 #			endif
 
 
 #			if Z_HAS(ObjectSelector)
 				Z_INLINE Functor(id object, SEL selector) Z_NOTHROW
-				: call(Callers::object_selector()), destroy(Z_NULL)
+				: call(Callers::object_selector()), destroy(Z_NULL), clone(Z_NULL)
 					{
 					target.object_selector.selector = selector;
 					target.object_selector.object	= object;
@@ -153,7 +194,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 				Z_INLINE Functor(const ObjectSelector<r(p...)> &object_selector) Z_NOTHROW
-				: call(Callers::object_selector()), destroy(Z_NULL)
+				: call(Callers::object_selector()), destroy(Z_NULL), clone(Z_NULL)
 					{
 					target.object_selector.selector = object_selector.selector;
 					target.object_selector.object	= object_selector.object;
@@ -163,6 +204,55 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 			Z_INLINE ~Functor()
 				{if (destroy) destroy(this);}
+
+
+			Z_INLINE Functor(const Functor &other) Z_NOTHROW
+			: call(other.call), destroy(other.destroy), clone(other.clone)
+				{
+				if (clone) target.heap = clone(other.target.heap);
+				else target = other.target;
+				}
+
+
+			Z_INLINE Functor(Functor &&other) Z_NOTHROW
+			: call(other.call), destroy(other.destroy), clone(other.clone), target(other.target)
+				{
+				other.call    = Z_NULL;
+				other.destroy = Z_NULL;
+				other.clone   = Z_NULL;
+				}
+
+
+			Z_INLINE Functor &operator =(const Functor &other) Z_NOTHROW
+				{
+				if (this != &other)
+					{
+					Functor copy(other);
+					*this = static_cast<Functor &&>(copy);
+					}
+
+				return *this;
+				}
+
+
+			Z_INLINE Functor &operator =(Functor &&other) Z_NOTHROW
+				{
+				if (this != &other)
+					{
+					if (destroy) destroy(this);
+
+					call    = other.call;
+					destroy = other.destroy;
+					clone   = other.clone;
+					target  = other.target;
+
+					other.call    = Z_NULL;
+					other.destroy = Z_NULL;
+					other.clone   = Z_NULL;
+					}
+
+				return *this;
+				}
 
 
 			Z_CT(CPP11) operator Bool() const Z_NOTHROW
