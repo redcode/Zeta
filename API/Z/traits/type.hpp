@@ -279,6 +279,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_HAS_Type_MEMBER_is_nullptr 1
 #endif
 
+#if Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE) && Z_DIALECT_HAS_SPECIFIER(CPP11, DECLTYPE)
+#	define Z_HAS_TypeIsCallable 1
+#endif
+
 #if Z_DIALECT_HAS(CPP11, EXTENDED_VARIADIC_TEMPLATE_TEMPLATE_PARAMETERS)
 #	define Z_HAS_TypeIsTemplate	     1
 #	define Z_HAS_Type_MEMBER_is_template 1
@@ -431,7 +435,7 @@ namespace Zeta {
 		};
 #	endif
 
-#	if Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE) && Z_DIALECT_HAS_SPECIFIER(CPP11, DECLTYPE)
+#	if Z_HAS(TypeIsCallable)
 		template <class t, class call_prototype, class = Maybe<> > struct TypeIsCallable : False {};
 
 #		if Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)
