@@ -16,6 +16,9 @@ namespace Zeta {
 	struct False {enum {value = false};};
 
 	template <Bool = true> struct Maybe {};
+
+	template <Bool condition> struct Boolean : False {};
+	template <> struct Boolean<true> : True {};
 }
 
 #endif // Z_traits_constants_HPP
