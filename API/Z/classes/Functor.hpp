@@ -241,11 +241,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 					{
 					if (destroy) destroy(this);
 
-					call    = other.call;
-					destroy = other.destroy;
-					clone   = other.clone;
-					target  = other.target;
-
+					call	      = other.call;
+					destroy	      = other.destroy;
+					clone	      = other.clone;
+					target	      = other.target;
 					other.call    = Z_NULL;
 					other.destroy = Z_NULL;
 					other.clone   = Z_NULL;
