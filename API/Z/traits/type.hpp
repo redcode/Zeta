@@ -439,13 +439,11 @@ namespace Zeta {
 		template <class t, class call_prototype, class = Maybe<> > struct TypeIsCallable : False {};
 
 #		if Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)
-
 			template <class t, class r, class... p>
 			struct TypeIsCallable<t, r(p...), Maybe<TypeIsSame<r, decltype(fake<t>()(fake<p>()...))>::value> > : True {};
 
 			template <class t, class r, class... p>
 			struct TypeIsCallable<t, r(p..., ...), Maybe<TypeIsSame<r, decltype(fake<t>()(fake<p>()...))>::value> > : True {};
-
 #		else
 #			define Z_z_ARGUMENT(index) fake<p##index>()
 
@@ -545,14 +543,12 @@ namespace Zeta {
 // MARK: - Tests
 
 #if !Z_COMPILER_HAS_TRAIT(TYPE_IS_DEFAULT_CONSTRUCTIBLE) && Z_HAS(TypeIsDefaultConstructible)
-
 	namespace Zeta {namespace ZetaDetail {namespace Type {namespace Tests {
 
 		template <class t, class = Maybe<> > struct IsDefaultConstructible : False {};
 
 		template <class t> struct IsDefaultConstructible<t, Maybe<TypeIsSame<t, decltype(t())>::value> > : True {};
 	}}}}
-
 #endif
 
 // MARK: - Abstract
@@ -597,9 +593,6 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			is_data_reference	      = false,
 			is_data_rvalue_reference      = false,
 			is_exact		      = false,
-			is_indirection		      = false,
-			is_integer		      = false,
-			is_integral		      = false,
 			is_floating_point	      = false,
 			is_function		      = false,
 			is_function_lvalue_reference  = false,
@@ -607,6 +600,9 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			is_function_reference	      = false,
 			is_function_rvalue_reference  = false,
 			is_fundamental		      = false,
+			is_indirection		      = false,
+			is_integer		      = false,
+			is_integral		      = false,
 			is_lvalue		      = false,
 			is_lvalue_reference	      = false,
 			is_member_function_pointer    = false,
@@ -2894,7 +2890,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 #	undef Z_z_NOEXCEPT_PARAMETER
 #	undef Z_z_NOEXCEPT_SPECIFIER
 #	undef Z_z_NOEXCEPT_ARGUMENT
-#	undef Z_z_SPECIALIZATION
+#	undef Z_z_SPECIALIZATION_PAIR
 
 	// MARK: - Specializations: Block object types (Apple extension)
 
@@ -3030,9 +3026,6 @@ namespace Zeta {
 				is_data_reference	      = Type::is_data_reference,
 				is_data_rvalue_reference      = Type::is_data_rvalue_reference,
 				is_exact		      = Type::is_exact,
-				is_indirection		      = Type::is_indirection,
-				is_integer		      = Type::is_integer,
-				is_integral		      = Type::is_integral,
 				is_floating_point	      = Type::is_floating_point,
 				is_function		      = Type::is_function,
 				is_function_lvalue_reference  = Type::is_function_lvalue_reference,
@@ -3040,6 +3033,9 @@ namespace Zeta {
 				is_function_reference	      = Type::is_function_reference,
 				is_function_rvalue_reference  = Type::is_function_rvalue_reference,
 				is_fundamental		      = Type::is_fundamental,
+				is_indirection		      = Type::is_indirection,
+				is_integer		      = Type::is_integer,
+				is_integral		      = Type::is_integral,
 				is_lvalue		      = Type::is_lvalue,
 				is_lvalue_reference	      = Type::is_lvalue_reference,
 				is_member_function_pointer    = Type::is_member_function_pointer,
@@ -3549,597 +3545,317 @@ namespace Zeta {
 #	endif
 
 #	if Z_DIALECT_HAS(CPP14, VARIABLE_TEMPLATE) && Z_DIALECT_HAS_SPECIFIER(CPP11, CONSTEXPR)
-		template <class t> static Z_CONSTANT USize type_arity			      = Type<t>::arity;
-		template <class t> static Z_CONSTANT Bool  type_can_decorate_function	      = Type<t>::can_decorate_function;
-		template <class t> static Z_CONSTANT Bool  type_can_decorate_member_pointer   = Type<t>::can_decorate_member_pointer;
-		template <class t> static Z_CONSTANT Bool  type_can_decorate_pointer	      = Type<t>::can_decorate_pointer;
-		template <class t> static Z_CONSTANT Bool  type_can_decorate_reference	      = Type<t>::can_decorate_reference;
-		template <class t> static Z_CONSTANT Bool  type_can_form_member_pointer	      = Type<t>::can_form_member_pointer;
-		template <class t> static Z_CONSTANT Bool  type_can_form_pointer	      = Type<t>::can_form_pointer;
-		template <class t> static Z_CONSTANT Bool  type_can_form_reference	      = Type<t>::can_form_reference;
-		template <class t> static Z_CONSTANT USize type_dimension_count		      = Type<t>::dimension_count;
-		template <class t> static Z_CONSTANT USize type_element_count		      = Type<t>::element_count;
-		template <class t> static Z_CONSTANT UInt8 type_fixed_fundamental	      = Type<t>::fixed_fundamental;
-		template <class t> static Z_CONSTANT UInt8 type_fundamental		      = Type<t>::fundamental;
-		template <class t> static Z_CONSTANT Bool  type_has_qualified_indirectee      = Type<t>::has_qualified_indirectee;
-		template <class t> static Z_CONSTANT UInt  type_indirection_level	      = Type<t>::indirection_level;
-		template <class t> static Z_CONSTANT Bool  type_is_arithmetic		      = Type<t>::is_arithmetic;
-		template <class t> static Z_CONSTANT Bool  type_is_array		      = Type<t>::is_array;
-		template <class t> static Z_CONSTANT Bool  type_is_block_object		      = Type<t>::is_block_object;
-		template <class t> static Z_CONSTANT Bool  type_is_bool			      = Type<t>::is_bool;
-		template <class t> static Z_CONSTANT Bool  type_is_class		      = Type<t>::is_class;
-		template <class t> static Z_CONSTANT Bool  type_is_compound		      = Type<t>::is_compound;
-		template <class t> static Z_CONSTANT Bool  type_is_const		      = Type<t>::is_const;
-		template <class t> static Z_CONSTANT Bool  type_is_const_lvalue		      = Type<t>::is_const_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_const_rvalue		      = Type<t>::is_const_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_const_volatile	      = Type<t>::is_const_volatile;
-		template <class t> static Z_CONSTANT Bool  type_is_const_volatile_lvalue      = Type<t>::is_const_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_const_volatile_rvalue      = Type<t>::is_const_volatile_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_data_lvalue_reference      = Type<t>::is_data_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_data_member_pointer	      = Type<t>::is_data_member_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_data_pointer		      = Type<t>::is_data_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_data_reference	      = Type<t>::is_data_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_data_rvalue_reference      = Type<t>::is_data_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_exact		      = Type<t>::is_exact;
-		template <class t> static Z_CONSTANT Bool  type_is_indirection		      = Type<t>::is_indirection;
-		template <class t> static Z_CONSTANT Bool  type_is_integer		      = Type<t>::is_integer;
-		template <class t> static Z_CONSTANT Bool  type_is_integral		      = Type<t>::is_integral;
-		template <class t> static Z_CONSTANT Bool  type_is_floating_point	      = Type<t>::is_floating_point;
-		template <class t> static Z_CONSTANT Bool  type_is_function		      = Type<t>::is_function;
-		template <class t> static Z_CONSTANT Bool  type_is_function_lvalue_reference  = Type<t>::is_function_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_function_pointer	      = Type<t>::is_function_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_function_reference	      = Type<t>::is_function_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_function_rvalue_reference  = Type<t>::is_function_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_fundamental		      = Type<t>::is_fundamental;
-		template <class t> static Z_CONSTANT Bool  type_is_lvalue		      = Type<t>::is_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_lvalue_reference	      = Type<t>::is_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_member_function_pointer    = Type<t>::is_member_function_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_member_pointer	      = Type<t>::is_member_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_nat			      = Type<t>::is_nat;
-		template <class t> static Z_CONSTANT Bool  type_is_natural		      = Type<t>::is_natural;
-		template <class t> static Z_CONSTANT Bool  type_is_number		      = Type<t>::is_number;
-		template <class t> static Z_CONSTANT Bool  type_is_objective_c_class	      = Type<t>::is_objective_c_class;
-		template <class t> static Z_CONSTANT Bool  type_is_objective_c_class_pointer  = Type<t>::is_objective_c_class_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_objective_c_object	      = Type<t>::is_objective_c_object;
-		template <class t> static Z_CONSTANT Bool  type_is_objective_c_object_pointer = Type<t>::is_objective_c_object_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_pointer		      = Type<t>::is_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_qualified		      = Type<t>::is_qualified;
-		template <class t> static Z_CONSTANT Bool  type_is_real			      = Type<t>::is_real;
-		template <class t> static Z_CONSTANT Bool  type_is_reference		      = Type<t>::is_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_rvalue		      = Type<t>::is_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_rvalue_reference	      = Type<t>::is_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  type_is_scalar		      = Type<t>::is_scalar;
-		template <class t> static Z_CONSTANT Bool  type_is_signed		      = Type<t>::is_signed;
-		template <class t> static Z_CONSTANT Bool  type_is_simple		      = Type<t>::is_simple;
-		template <class t> static Z_CONSTANT Bool  type_is_sized_array		      = Type<t>::is_sized_array;
-		template <class t> static Z_CONSTANT Bool  type_is_statically_allocatable     = Type<t>::is_statically_allocatable;
-		template <class t> static Z_CONSTANT Bool  type_is_storable		      = Type<t>::is_storable;
-		template <class t> static Z_CONSTANT Bool  type_is_structure		      = Type<t>::is_structure;
-		template <class t> static Z_CONSTANT Bool  type_is_unsigned		      = Type<t>::is_unsigned;
-		template <class t> static Z_CONSTANT Bool  type_is_unsized_array	      = Type<t>::is_unsized_array;
-		template <class t> static Z_CONSTANT Bool  type_is_valid		      = Type<t>::is_valid;
-		template <class t> static Z_CONSTANT Bool  type_is_variadic		      = Type<t>::is_variadic;
-		template <class t> static Z_CONSTANT Bool  type_is_variadic_function	      = Type<t>::is_variadic_function;
-		template <class t> static Z_CONSTANT Bool  type_is_void			      = Type<t>::is_void;
-		template <class t> static Z_CONSTANT Bool  type_is_void_pointer		      = Type<t>::is_void_pointer;
-		template <class t> static Z_CONSTANT Bool  type_is_volatile		      = Type<t>::is_volatile;
-		template <class t> static Z_CONSTANT Bool  type_is_volatile_lvalue	      = Type<t>::is_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_is_volatile_rvalue	      = Type<t>::is_volatile_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_const		      = Type<t>::iss_const;
-		template <class t> static Z_CONSTANT Bool  type_iss_const_lvalue	      = Type<t>::iss_const_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_const_rvalue	      = Type<t>::iss_const_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_const_volatile	      = Type<t>::iss_const_volatile;
-		template <class t> static Z_CONSTANT Bool  type_iss_lvalue		      = Type<t>::iss_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_rvalue		      = Type<t>::iss_rvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_volatile		      = Type<t>::iss_volatile;
-		template <class t> static Z_CONSTANT Bool  type_iss_volatile_lvalue	      = Type<t>::iss_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  type_iss_volatile_rvalue	      = Type<t>::iss_volatile_rvalue;
-		template <class t> static Z_CONSTANT UInt  type_number_format		      = Type<t>::number_format;
-		template <class t> static Z_CONSTANT UInt  type_number_set		      = Type<t>::number_set;
-		template <class t> static Z_CONSTANT UInt  type_pointer_level		      = Type<t>::pointer_level;
+#		define Z_z_PROPERTY(type, name)						       \
+			template <class t> static Z_CONSTANT type type_##name = Type<t>::name; \
+			template <class t> static Z_CONSTANT type	 name = Type<t>::name;
+
+		Z_z_PROPERTY(USize, arity			 )
+		Z_z_PROPERTY(Bool,  can_decorate_function	 )
+		Z_z_PROPERTY(Bool,  can_decorate_member_pointer	 )
+		Z_z_PROPERTY(Bool,  can_decorate_pointer	 )
+		Z_z_PROPERTY(Bool,  can_decorate_reference	 )
+		Z_z_PROPERTY(Bool,  can_form_member_pointer	 )
+		Z_z_PROPERTY(Bool,  can_form_pointer		 )
+		Z_z_PROPERTY(Bool,  can_form_reference		 )
+		Z_z_PROPERTY(USize, dimension_count		 )
+		Z_z_PROPERTY(USize, element_count		 )
+		Z_z_PROPERTY(UInt8, fixed_fundamental		 )
+		Z_z_PROPERTY(UInt8, fundamental			 )
+		Z_z_PROPERTY(Bool,  has_qualified_indirectee	 )
+		Z_z_PROPERTY(UInt,  indirection_level		 )
+		Z_z_PROPERTY(Bool,  is_arithmetic		 )
+		Z_z_PROPERTY(Bool,  is_array			 )
+		Z_z_PROPERTY(Bool,  is_block_object		 )
+		Z_z_PROPERTY(Bool,  is_bool			 )
+		Z_z_PROPERTY(Bool,  is_class			 )
+		Z_z_PROPERTY(Bool,  is_compound			 )
+		Z_z_PROPERTY(Bool,  is_const			 )
+		Z_z_PROPERTY(Bool,  is_const_lvalue		 )
+		Z_z_PROPERTY(Bool,  is_const_rvalue		 )
+		Z_z_PROPERTY(Bool,  is_const_volatile		 )
+		Z_z_PROPERTY(Bool,  is_const_volatile_lvalue	 )
+		Z_z_PROPERTY(Bool,  is_const_volatile_rvalue	 )
+		Z_z_PROPERTY(Bool,  is_data_lvalue_reference	 )
+		Z_z_PROPERTY(Bool,  is_data_member_pointer	 )
+		Z_z_PROPERTY(Bool,  is_data_pointer		 )
+		Z_z_PROPERTY(Bool,  is_data_reference		 )
+		Z_z_PROPERTY(Bool,  is_data_rvalue_reference	 )
+		Z_z_PROPERTY(Bool,  is_exact			 )
+		Z_z_PROPERTY(Bool,  is_indirection		 )
+		Z_z_PROPERTY(Bool,  is_integer			 )
+		Z_z_PROPERTY(Bool,  is_integral			 )
+		Z_z_PROPERTY(Bool,  is_floating_point		 )
+		Z_z_PROPERTY(Bool,  is_function			 )
+		Z_z_PROPERTY(Bool,  is_function_lvalue_reference )
+		Z_z_PROPERTY(Bool,  is_function_pointer		 )
+		Z_z_PROPERTY(Bool,  is_function_reference	 )
+		Z_z_PROPERTY(Bool,  is_function_rvalue_reference )
+		Z_z_PROPERTY(Bool,  is_fundamental		 )
+		Z_z_PROPERTY(Bool,  is_lvalue			 )
+		Z_z_PROPERTY(Bool,  is_lvalue_reference		 )
+		Z_z_PROPERTY(Bool,  is_member_function_pointer	 )
+		Z_z_PROPERTY(Bool,  is_member_pointer		 )
+		Z_z_PROPERTY(Bool,  is_nat			 )
+		Z_z_PROPERTY(Bool,  is_natural			 )
+		Z_z_PROPERTY(Bool,  is_number			 )
+		Z_z_PROPERTY(Bool,  is_objective_c_class	 )
+		Z_z_PROPERTY(Bool,  is_objective_c_class_pointer )
+		Z_z_PROPERTY(Bool,  is_objective_c_object	 )
+		Z_z_PROPERTY(Bool,  is_objective_c_object_pointer)
+		Z_z_PROPERTY(Bool,  is_pointer			 )
+		Z_z_PROPERTY(Bool,  is_qualified		 )
+		Z_z_PROPERTY(Bool,  is_real			 )
+		Z_z_PROPERTY(Bool,  is_reference		 )
+		Z_z_PROPERTY(Bool,  is_rvalue			 )
+		Z_z_PROPERTY(Bool,  is_rvalue_reference		 )
+		Z_z_PROPERTY(Bool,  is_scalar			 )
+		Z_z_PROPERTY(Bool,  is_signed			 )
+		Z_z_PROPERTY(Bool,  is_simple			 )
+		Z_z_PROPERTY(Bool,  is_sized_array		 )
+		Z_z_PROPERTY(Bool,  is_statically_allocatable	 )
+		Z_z_PROPERTY(Bool,  is_storable			 )
+		Z_z_PROPERTY(Bool,  is_structure		 )
+		Z_z_PROPERTY(Bool,  is_unsigned			 )
+		Z_z_PROPERTY(Bool,  is_unsized_array		 )
+		Z_z_PROPERTY(Bool,  is_valid			 )
+		Z_z_PROPERTY(Bool,  is_variadic			 )
+		Z_z_PROPERTY(Bool,  is_variadic_function	 )
+		Z_z_PROPERTY(Bool,  is_void			 )
+		Z_z_PROPERTY(Bool,  is_void_pointer		 )
+		Z_z_PROPERTY(Bool,  is_volatile			 )
+		Z_z_PROPERTY(Bool,  is_volatile_lvalue		 )
+		Z_z_PROPERTY(Bool,  is_volatile_rvalue		 )
+		Z_z_PROPERTY(Bool,  iss_const			 )
+		Z_z_PROPERTY(Bool,  iss_const_lvalue		 )
+		Z_z_PROPERTY(Bool,  iss_const_rvalue		 )
+		Z_z_PROPERTY(Bool,  iss_const_volatile		 )
+		Z_z_PROPERTY(Bool,  iss_lvalue			 )
+		Z_z_PROPERTY(Bool,  iss_rvalue			 )
+		Z_z_PROPERTY(Bool,  iss_volatile		 )
+		Z_z_PROPERTY(Bool,  iss_volatile_lvalue		 )
+		Z_z_PROPERTY(Bool,  iss_volatile_rvalue		 )
+		Z_z_PROPERTY(UInt,  number_format		 )
+		Z_z_PROPERTY(UInt,  number_set			 )
+		Z_z_PROPERTY(UInt,  pointer_level		 )
 
 		template <class a, class b> static Z_CONSTANT Bool type_is_same = TypeIsSame<a, b>::value;
+		template <class a, class b> static Z_CONSTANT Bool	is_same = TypeIsSame<a, b>::value;
 
 #		if Z_HAS(TypeIsBase)
-			template <class t, class of_type>
-			static Z_CONSTANT Bool type_is_base = TypeIsBase<t, of_type>::value;
+			template <class t, class of_type> static Z_CONSTANT Bool type_is_base = TypeIsBase<t, of_type>::value;
+			template <class t, class of_type> static Z_CONSTANT Bool      is_base = TypeIsBase<t, of_type>::value;
 #		endif
 
 #		if Z_HAS(TypeIsConvertible)
-			template <class t, class to_type>
-			static Z_CONSTANT Bool type_is_convertible = TypeIsConvertible<t, to_type>::value;
+			template <class t, class to_type> static Z_CONSTANT Bool type_is_convertible = TypeIsConvertible<t, to_type>::value;
+			template <class t, class to_type> static Z_CONSTANT Bool      is_convertible = TypeIsConvertible<t, to_type>::value;
 #		endif
 
 #		if Z_HAS(TypeIsConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool type_is_constructible = TypeIsConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool type_is_constructible = TypeIsConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool	    is_constructible = TypeIsConstructible<t, parameters...>::value;
 #		endif
 
 #		if Z_HAS(TypeIsNothrowAssignable)
-			template <class t, class from_type>
-			static Z_CONSTANT Bool type_is_nothrow_assignable = TypeIsNothrowAssignable<t, from_type>::value;
+			template <class t, class from_type> static Z_CONSTANT Bool type_is_nothrow_assignable = TypeIsNothrowAssignable<t, from_type>::value;
+			template <class t, class from_type> static Z_CONSTANT Bool	is_nothrow_assignable = TypeIsNothrowAssignable<t, from_type>::value;
 #		endif
 
 #		if Z_HAS(TypeIsNothrowConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool type_is_nothrow_constructible = TypeIsNothrowConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool type_is_nothrow_constructible = TypeIsNothrowConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool	    is_nothrow_constructible = TypeIsNothrowConstructible<t, parameters...>::value;
 #		endif
 
 #		if Z_HAS(TypeIsTriviallyAssignable)
-			template <class t, class from_type>
-			static Z_CONSTANT Bool type_is_trivially_assignable = TypeIsTriviallyAssignable<t, from_type>::value;
+			template <class t, class from_type> static Z_CONSTANT Bool type_is_trivially_assignable = TypeIsTriviallyAssignable<t, from_type>::value;
+			template <class t, class from_type> static Z_CONSTANT Bool	is_trivially_assignable = TypeIsTriviallyAssignable<t, from_type>::value;
 #		endif
 
 #		if Z_HAS(TypeIsTriviallyConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool type_is_trivially_constructible = TypeIsTriviallyConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool type_is_trivially_constructible = TypeIsTriviallyConstructible<t, parameters...>::value;
+			template <class t, class... parameters> static Z_CONSTANT Bool	    is_trivially_constructible = TypeIsTriviallyConstructible<t, parameters...>::value;
 #		endif
 
 #		if Z_HAS_MEMBER(Type, has_virtual_destructor)
-			template <class t> static Z_CONSTANT Bool type_has_virtual_destructor = Type<t>::has_virtual_destructor;
+			Z_z_PROPERTY(Bool, has_virtual_destructor)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_abstract)
-			template <class t> static Z_CONSTANT Bool type_is_abstract = Type<t>::is_abstract;
+			Z_z_PROPERTY(Bool, is_abstract)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_aggregate)
-			template <class t> static Z_CONSTANT Bool type_is_aggregate = Type<t>::is_aggregate;
+			Z_z_PROPERTY(Bool, is_aggregate)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_default_constructible)
-			template <class t> static Z_CONSTANT Bool type_is_default_constructible = Type<t>::is_default_constructible;
+			Z_z_PROPERTY(Bool, is_default_constructible)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_empty)
-			template <class t> static Z_CONSTANT Bool type_is_empty = Type<t>::is_empty;
+			Z_z_PROPERTY(Bool, is_empty)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_enumeration)
-			template <class t> static Z_CONSTANT Bool type_is_enumeration = Type<t>::is_enumeration;
+			Z_z_PROPERTY(Bool, is_enumeration)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_final)
-			template <class t> static Z_CONSTANT Bool type_is_final = Type<t>::is_final;
+			Z_z_PROPERTY(Bool, is_final)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_interface_class)
-			template <class t> static Z_CONSTANT Bool type_is_interface_class = Type<t>::is_interface_class;
+			Z_z_PROPERTY(Bool, is_interface_class)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_literal)
-			template <class t> static Z_CONSTANT Bool type_is_literal = Type<t>::is_literal;
+			Z_z_PROPERTY(Bool, is_literal)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_noexcept)
-			template <class t> static Z_CONSTANT Bool type_is_noexcept = Type<t>::is_noexcept;
+			Z_z_PROPERTY(Bool, is_noexcept)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_nullptr)
-			template <class t> static Z_CONSTANT Bool type_is_nullptr = Type<t>::is_nullptr;
+			Z_z_PROPERTY(Bool, is_nullptr)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_pod)
-			template <class t> static Z_CONSTANT Bool type_is_pod = Type<t>::is_pod;
+			Z_z_PROPERTY(Bool, is_pod)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_polymorphic)
-			template <class t> static Z_CONSTANT Bool type_is_polymorphic = Type<t>::is_polymorphic;
+			Z_z_PROPERTY(Bool, is_polymorphic)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_template)
-			template <class t> static Z_CONSTANT Bool type_is_template = Type<t>::is_template;
+			Z_z_PROPERTY(Bool, is_template)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_trivially_copy_assignable)
-			template <class t> static Z_CONSTANT Bool type_is_trivially_copy_assignable = Type<t>::is_trivially_copy_assignable;
+			Z_z_PROPERTY(Bool, is_trivially_copy_assignable)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_trivially_copy_constructible)
-			template <class t> static Z_CONSTANT Bool type_is_trivially_copy_constructible = Type<t>::is_trivially_copy_constructible;
+			Z_z_PROPERTY(Bool, is_trivially_copy_constructible)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_trivially_copyable)
-			template <class t> static Z_CONSTANT Bool type_is_trivially_copyable = Type<t>::is_trivially_copyable;
+			Z_z_PROPERTY(Bool, is_trivially_copyable)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_trivially_default_constructible)
-			template <class t> static Z_CONSTANT Bool type_is_trivially_default_constructible = Type<t>::is_trivially_default_constructible;
+			Z_z_PROPERTY(Bool, is_trivially_default_constructible)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_trivially_destructible)
-			template <class t> static Z_CONSTANT Bool type_is_trivially_destructible = Type<t>::is_trivially_destructible;
+			Z_z_PROPERTY(Bool, is_trivially_destructible)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, is_union)
-			template <class t> static Z_CONSTANT Bool type_is_union = Type<t>::is_union;
+			Z_z_PROPERTY(Bool, is_union)
 #		endif
 
 #		if Z_LANGUAGE_INCLUDES(OBJECTIVE_CPP) && Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE)
-			template <class t> static Z_CONSTANT Bool type_is_objective_c_instance	       = Type<t>::is_objective_c_instance;
-			template <class t> static Z_CONSTANT Bool type_is_objective_c_instance_pointer = Type<t>::is_objective_c_instance_pointer;
+			Z_z_PROPERTY(Bool, is_objective_c_instance	  )
+			Z_z_PROPERTY(Bool, is_objective_c_instance_pointer)
 #		endif
+
+#		undef Z_z_PROPERTY
 #	endif
 
 #	if Z_DIALECT_HAS(CPP11, TYPE_ALIAS_TEMPLATE)
-		template <class t> using type_add_const			 = typename Type<t>::add_const;
-		template <class t> using type_add_const_volatile	 = typename Type<t>::add_const_volatile;
-		template <class t> using type_add_lvalue_reference	 = typename Type<t>::add_lvalue_reference;
-		template <class t> using type_add_pointer		 = typename Type<t>::add_pointer;
-		template <class t> using type_add_volatile		 = typename Type<t>::add_volatile;
-		template <class t> using type_class_type		 = typename Type<t>::class_type;
-		template <class t> using type_element_type		 = typename Type<t>::element_type;
-		template <class t> using type_indirectee_type		 = typename Type<t>::indirectee_type;
-		template <class t> using type_pointee_type		 = typename Type<t>::pointee_type;
-		template <class t> using type_referencee_type		 = typename Type<t>::referencee_type;
-		template <class t> using type_remove_array		 = typename Type<t>::remove_array;
-		template <class t> using type_remove_const		 = typename Type<t>::remove_const;
-		template <class t> using type_remove_const_this		 = typename Type<t>::remove_const_this;
-		template <class t> using type_remove_const_volatile	 = typename Type<t>::remove_const_volatile;
-		template <class t> using type_remove_const_volatile_this = typename Type<t>::remove_const_volatile_this;
-		template <class t> using type_remove_indirection	 = typename Type<t>::remove_indirection;
-		template <class t> using type_remove_member_pointer	 = typename Type<t>::remove_member_pointer;
-		template <class t> using type_remove_pointer		 = typename TypeRemovePointer<t>::type;
-		template <class t> using type_remove_reference		 = typename Type<t>::remove_reference;
-		template <class t> using type_remove_this		 = typename Type<t>::remove_this;
-		template <class t> using type_remove_volatile		 = typename Type<t>::remove_volatile;
-		template <class t> using type_remove_volatile_this	 = typename Type<t>::remove_volatile_this;
-		template <class t> using type_return_type		 = typename Type<t>::return_type;
-		template <class t> using type_to_const			 = typename Type<t>::to_const;
-		template <class t> using type_to_const_volatile		 = typename Type<t>::to_const_volatile;
-		template <class t> using type_to_forwardable		 = typename Type<t>::to_forwardable;
-		template <class t> using type_to_function		 = typename Type<t>::to_function;
-		template <class t> using type_to_lvalue_reference	 = typename Type<t>::to_lvalue_reference;
-		template <class t> using type_to_opaque			 = typename Type<t>::to_opaque;
-		template <class t> using type_to_pointer		 = typename Type<t>::to_pointer;
-		template <class t> using type_to_signed			 = typename Type<t>::to_signed;
-		template <class t> using type_to_unqualified		 = typename Type<t>::to_unqualified;
-		template <class t> using type_to_unsigned		 = typename Type<t>::to_unsigned;
-		template <class t> using type_to_volatile		 = typename Type<t>::to_volatile;
-		template <class t> using type_to_wrap			 = typename Type<t>::to_wrap;
+#		define Z_z_TRANSFORM(name)					       \
+			template <class t> using type_##name = typename Type<t>::name; \
+			template <class t> using 	name = typename Type<t>::name;
+
+		Z_z_TRANSFORM(add_const			)
+		Z_z_TRANSFORM(add_const_volatile	)
+		Z_z_TRANSFORM(add_lvalue_reference	)
+		Z_z_TRANSFORM(add_pointer		)
+		Z_z_TRANSFORM(add_volatile		)
+		Z_z_TRANSFORM(class_type		)
+		Z_z_TRANSFORM(element_type		)
+		Z_z_TRANSFORM(indirectee_type		)
+		Z_z_TRANSFORM(pointee_type		)
+		Z_z_TRANSFORM(referencee_type		)
+		Z_z_TRANSFORM(remove_array		)
+		Z_z_TRANSFORM(remove_const		)
+		Z_z_TRANSFORM(remove_const_this		)
+		Z_z_TRANSFORM(remove_const_volatile	)
+		Z_z_TRANSFORM(remove_const_volatile_this)
+		Z_z_TRANSFORM(remove_indirection	)
+		Z_z_TRANSFORM(remove_member_pointer	)
+
+		template <class t> using type_remove_pointer = typename TypeRemovePointer<t>::type;
+		template <class t> using      remove_pointer = typename TypeRemovePointer<t>::type;
+
+		Z_z_TRANSFORM(remove_reference	  )
+		Z_z_TRANSFORM(remove_this	  )
+		Z_z_TRANSFORM(remove_volatile	  )
+		Z_z_TRANSFORM(remove_volatile_this)
+		Z_z_TRANSFORM(return_type	  )
+		Z_z_TRANSFORM(to_const		  )
+		Z_z_TRANSFORM(to_const_volatile	  )
+		Z_z_TRANSFORM(to_forwardable	  )
+		Z_z_TRANSFORM(to_function	  )
+		Z_z_TRANSFORM(to_lvalue_reference )
+		Z_z_TRANSFORM(to_opaque		  )
+		Z_z_TRANSFORM(to_pointer	  )
+		Z_z_TRANSFORM(to_signed		  )
+		Z_z_TRANSFORM(to_unqualified	  )
+		Z_z_TRANSFORM(to_unsigned	  )
+		Z_z_TRANSFORM(to_volatile	  )
+		Z_z_TRANSFORM(to_wrap		  )
 
 		template <class t, class klass> using type_add_member_pointer = typename TypeAddMemberPointer<t, klass>::type;
+		template <class t, class klass> using	   add_member_pointer = typename TypeAddMemberPointer<t, klass>::type;
 		template <class t, class klass> using type_to_member_pointer  = typename TypeToMemberPointer <t, klass>::type;
+		template <class t, class klass> using	   to_member_pointer  = typename TypeToMemberPointer <t, klass>::type;
 
 #		if Z_DIALECT_HAS(CPP11, REFERENCE_QUALIFIED_NON_STATIC_MEMBER_FUNCTION)
-			template <class t> using type_add_const_lvalue		= typename Type<t>::add_const_lvalue;
-			template <class t> using type_add_const_rvalue		= typename Type<t>::add_const_rvalue;
-			template <class t> using type_add_const_volatile_lvalue = typename Type<t>::add_const_volatile_lvalue;
-			template <class t> using type_add_const_volatile_rvalue = typename Type<t>::add_const_volatile_rvalue;
-			template <class t> using type_add_lvalue		= typename Type<t>::add_lvalue;
-			template <class t> using type_add_rvalue		= typename Type<t>::add_rvalue;
-			template <class t> using type_add_volatile_lvalue	= typename Type<t>::add_volatile_lvalue;
-			template <class t> using type_add_volatile_rvalue	= typename Type<t>::add_volatile_rvalue;
-			template <class t> using type_to_const_lvalue		= typename Type<t>::to_const_lvalue;
-			template <class t> using type_to_const_rvalue		= typename Type<t>::to_const_rvalue;
-			template <class t> using type_to_const_volatile_lvalue	= typename Type<t>::to_const_volatile_lvalue;
-			template <class t> using type_to_const_volatile_rvalue	= typename Type<t>::to_const_volatile_rvalue;
-			template <class t> using type_to_lvalue			= typename Type<t>::to_lvalue;
-			template <class t> using type_to_rvalue			= typename Type<t>::to_rvalue;
-			template <class t> using type_to_volatile_lvalue	= typename Type<t>::to_volatile_lvalue;
-			template <class t> using type_to_volatile_rvalue	= typename Type<t>::to_volatile_rvalue;
+			Z_z_TRANSFORM(add_const_lvalue	       )
+			Z_z_TRANSFORM(add_const_rvalue	       )
+			Z_z_TRANSFORM(add_const_volatile_lvalue)
+			Z_z_TRANSFORM(add_const_volatile_rvalue)
+			Z_z_TRANSFORM(add_lvalue	       )
+			Z_z_TRANSFORM(add_rvalue	       )
+			Z_z_TRANSFORM(add_volatile_lvalue      )
+			Z_z_TRANSFORM(add_volatile_rvalue      )
+			Z_z_TRANSFORM(to_const_lvalue	       )
+			Z_z_TRANSFORM(to_const_rvalue	       )
+			Z_z_TRANSFORM(to_const_volatile_lvalue )
+			Z_z_TRANSFORM(to_const_volatile_rvalue )
+			Z_z_TRANSFORM(to_lvalue		       )
+			Z_z_TRANSFORM(to_rvalue		       )
+			Z_z_TRANSFORM(to_volatile_lvalue       )
+			Z_z_TRANSFORM(to_volatile_rvalue       )
 #		endif
 
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
-			template <class t> using type_add_noexcept    = typename Type<t>::add_noexcept;
-			template <class t> using type_remove_noexcept = typename Type<t>::remove_noexcept;
+			Z_z_TRANSFORM(add_noexcept   )
+			Z_z_TRANSFORM(remove_noexcept)
 #		endif
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
-			template <class t> using type_add_rvalue_reference = typename Type<t>::add_rvalue_reference;
-			template <class t> using type_to_rvalue_reference  = typename Type<t>::to_rvalue_reference;
+			Z_z_TRANSFORM(add_rvalue_reference)
+			Z_z_TRANSFORM(to_rvalue_reference )
 #		endif
 
 #		if Z_HAS(type_parameters)
-			template <class t> using type_parameters = typename Type<t>::parameters;
+			Z_z_TRANSFORM(parameters)
 #		endif
 
 #		if Z_HAS(type_underlying_type)
-			template <class t> using type_underlying_type = typename Type<t>::underlying_type;
+			Z_z_TRANSFORM(underlying_type)
 #		endif
 
 #		if Z_HAS(type_parameter)
 			template <class t, UInt index> using type_parameter = typename Type<t>::template parameter<index>;
-#		endif
-#	endif
-
-
-
-
-
-#	if Z_DIALECT_HAS(CPP14, VARIABLE_TEMPLATE) && Z_DIALECT_HAS_SPECIFIER(CPP11, CONSTEXPR)
-		template <class t> static Z_CONSTANT USize arity			 = Type<t>::arity;
-		template <class t> static Z_CONSTANT Bool  can_decorate_function	 = Type<t>::can_decorate_function;
-		template <class t> static Z_CONSTANT Bool  can_decorate_member_pointer	 = Type<t>::can_decorate_member_pointer;
-		template <class t> static Z_CONSTANT Bool  can_decorate_pointer		 = Type<t>::can_decorate_pointer;
-		template <class t> static Z_CONSTANT Bool  can_decorate_reference	 = Type<t>::can_decorate_reference;
-		template <class t> static Z_CONSTANT Bool  can_form_member_pointer	 = Type<t>::can_form_member_pointer;
-		template <class t> static Z_CONSTANT Bool  can_form_pointer		 = Type<t>::can_form_pointer;
-		template <class t> static Z_CONSTANT Bool  can_form_reference		 = Type<t>::can_form_reference;
-		template <class t> static Z_CONSTANT USize dimension_count		 = Type<t>::dimension_count;
-		template <class t> static Z_CONSTANT USize element_count		 = Type<t>::element_count;
-		template <class t> static Z_CONSTANT UInt8 fixed_fundamental		 = Type<t>::fixed_fundamental;
-		template <class t> static Z_CONSTANT UInt8 fundamental			 = Type<t>::fundamental;
-		template <class t> static Z_CONSTANT Bool  has_qualified_indirectee	 = Type<t>::has_qualified_indirectee;
-		template <class t> static Z_CONSTANT UInt  indirection_level		 = Type<t>::indirection_level;
-		template <class t> static Z_CONSTANT Bool  is_arithmetic		 = Type<t>::is_arithmetic;
-		template <class t> static Z_CONSTANT Bool  is_array			 = Type<t>::is_array;
-		template <class t> static Z_CONSTANT Bool  is_block_object		 = Type<t>::is_block_object;
-		template <class t> static Z_CONSTANT Bool  is_bool			 = Type<t>::is_bool;
-		template <class t> static Z_CONSTANT Bool  is_class			 = Type<t>::is_class;
-		template <class t> static Z_CONSTANT Bool  is_compound			 = Type<t>::is_compound;
-		template <class t> static Z_CONSTANT Bool  is_const			 = Type<t>::is_const;
-		template <class t> static Z_CONSTANT Bool  is_const_lvalue		 = Type<t>::is_const_lvalue;
-		template <class t> static Z_CONSTANT Bool  is_const_rvalue		 = Type<t>::is_const_rvalue;
-		template <class t> static Z_CONSTANT Bool  is_const_volatile		 = Type<t>::is_const_volatile;
-		template <class t> static Z_CONSTANT Bool  is_const_volatile_lvalue	 = Type<t>::is_const_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  is_const_volatile_rvalue	 = Type<t>::is_const_volatile_rvalue;
-		template <class t> static Z_CONSTANT Bool  is_data_lvalue_reference	 = Type<t>::is_data_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_data_member_pointer	 = Type<t>::is_data_member_pointer;
-		template <class t> static Z_CONSTANT Bool  is_data_pointer		 = Type<t>::is_data_pointer;
-		template <class t> static Z_CONSTANT Bool  is_data_reference		 = Type<t>::is_data_reference;
-		template <class t> static Z_CONSTANT Bool  is_data_rvalue_reference	 = Type<t>::is_data_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_exact			 = Type<t>::is_exact;
-		template <class t> static Z_CONSTANT Bool  is_indirection		 = Type<t>::is_indirection;
-		template <class t> static Z_CONSTANT Bool  is_integer			 = Type<t>::is_integer;
-		template <class t> static Z_CONSTANT Bool  is_integral			 = Type<t>::is_integral;
-		template <class t> static Z_CONSTANT Bool  is_floating_point		 = Type<t>::is_floating_point;
-		template <class t> static Z_CONSTANT Bool  is_function			 = Type<t>::is_function;
-		template <class t> static Z_CONSTANT Bool  is_function_lvalue_reference	 = Type<t>::is_function_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_function_pointer		 = Type<t>::is_function_pointer;
-		template <class t> static Z_CONSTANT Bool  is_function_reference	 = Type<t>::is_function_reference;
-		template <class t> static Z_CONSTANT Bool  is_function_rvalue_reference	 = Type<t>::is_function_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_fundamental		 = Type<t>::is_fundamental;
-		template <class t> static Z_CONSTANT Bool  is_lvalue			 = Type<t>::is_lvalue;
-		template <class t> static Z_CONSTANT Bool  is_lvalue_reference		 = Type<t>::is_lvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_member_function_pointer	 = Type<t>::is_member_function_pointer;
-		template <class t> static Z_CONSTANT Bool  is_member_pointer		 = Type<t>::is_member_pointer;
-		template <class t> static Z_CONSTANT Bool  is_nat			 = Type<t>::is_nat;
-		template <class t> static Z_CONSTANT Bool  is_natural			 = Type<t>::is_natural;
-		template <class t> static Z_CONSTANT Bool  is_number			 = Type<t>::is_number;
-		template <class t> static Z_CONSTANT Bool  is_objective_c_class		 = Type<t>::is_objective_c_class;
-		template <class t> static Z_CONSTANT Bool  is_objective_c_class_pointer  = Type<t>::is_objective_c_class_pointer;
-		template <class t> static Z_CONSTANT Bool  is_objective_c_object	 = Type<t>::is_objective_c_object;
-		template <class t> static Z_CONSTANT Bool  is_objective_c_object_pointer = Type<t>::is_objective_c_object_pointer;
-		template <class t> static Z_CONSTANT Bool  is_pointer			 = Type<t>::is_pointer;
-		template <class t> static Z_CONSTANT Bool  is_qualified			 = Type<t>::is_qualified;
-		template <class t> static Z_CONSTANT Bool  is_real			 = Type<t>::is_real;
-		template <class t> static Z_CONSTANT Bool  is_reference			 = Type<t>::is_reference;
-		template <class t> static Z_CONSTANT Bool  is_rvalue			 = Type<t>::is_rvalue;
-		template <class t> static Z_CONSTANT Bool  is_rvalue_reference		 = Type<t>::is_rvalue_reference;
-		template <class t> static Z_CONSTANT Bool  is_scalar			 = Type<t>::is_scalar;
-		template <class t> static Z_CONSTANT Bool  is_signed			 = Type<t>::is_signed;
-		template <class t> static Z_CONSTANT Bool  is_simple			 = Type<t>::is_simple;
-		template <class t> static Z_CONSTANT Bool  is_sized_array		 = Type<t>::is_sized_array;
-		template <class t> static Z_CONSTANT Bool  is_statically_allocatable	 = Type<t>::is_statically_allocatable;
-		template <class t> static Z_CONSTANT Bool  is_storable			 = Type<t>::is_storable;
-		template <class t> static Z_CONSTANT Bool  is_structure			 = Type<t>::is_structure;
-		template <class t> static Z_CONSTANT Bool  is_unsigned			 = Type<t>::is_unsigned;
-		template <class t> static Z_CONSTANT Bool  is_unsized_array		 = Type<t>::is_unsized_array;
-		template <class t> static Z_CONSTANT Bool  is_valid			 = Type<t>::is_valid;
-		template <class t> static Z_CONSTANT Bool  is_variadic			 = Type<t>::is_variadic;
-		template <class t> static Z_CONSTANT Bool  is_variadic_function		 = Type<t>::is_variadic_function;
-		template <class t> static Z_CONSTANT Bool  is_void			 = Type<t>::is_void;
-		template <class t> static Z_CONSTANT Bool  is_void_pointer		 = Type<t>::is_void_pointer;
-		template <class t> static Z_CONSTANT Bool  is_volatile			 = Type<t>::is_volatile;
-		template <class t> static Z_CONSTANT Bool  is_volatile_lvalue		 = Type<t>::is_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  is_volatile_rvalue		 = Type<t>::is_volatile_rvalue;
-		template <class t> static Z_CONSTANT Bool  iss_const			 = Type<t>::iss_const;
-		template <class t> static Z_CONSTANT Bool  iss_const_lvalue		 = Type<t>::iss_const_lvalue;
-		template <class t> static Z_CONSTANT Bool  iss_const_rvalue		 = Type<t>::iss_const_rvalue;
-		template <class t> static Z_CONSTANT Bool  iss_const_volatile		 = Type<t>::iss_const_volatile;
-		template <class t> static Z_CONSTANT Bool  iss_lvalue			 = Type<t>::iss_lvalue;
-		template <class t> static Z_CONSTANT Bool  iss_rvalue			 = Type<t>::iss_rvalue;
-		template <class t> static Z_CONSTANT Bool  iss_volatile			 = Type<t>::iss_volatile;
-		template <class t> static Z_CONSTANT Bool  iss_volatile_lvalue		 = Type<t>::iss_volatile_lvalue;
-		template <class t> static Z_CONSTANT Bool  iss_volatile_rvalue		 = Type<t>::iss_volatile_rvalue;
-		template <class t> static Z_CONSTANT UInt  number_format		 = Type<t>::number_format;
-		template <class t> static Z_CONSTANT UInt  number_set			 = Type<t>::number_set;
-		template <class t> static Z_CONSTANT UInt  pointer_level		 = Type<t>::pointer_level;
-
-		template <class a, class b> static Z_CONSTANT Bool is_same = TypeIsSame<a, b>::value;
-
-#		if Z_HAS(TypeIsBase)
-			template <class t, class of_type>
-			static Z_CONSTANT Bool is_base = TypeIsBase<t, of_type>::value;
+			template <class t, UInt index> using	  parameter = typename Type<t>::template parameter<index>;
 #		endif
 
-#		if Z_HAS(TypeIsConvertible)
-			template <class t, class to_type>
-			static Z_CONSTANT Bool is_convertible = TypeIsConvertible<t, to_type>::value;
-#		endif
-
-#		if Z_HAS(TypeIsConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool is_constructible = TypeIsConstructible<t, parameters...>::value;
-#		endif
-
-#		if Z_HAS(TypeIsNothrowAssignable)
-			template <class t, class from_type>
-			static Z_CONSTANT Bool is_nothrow_assignable = TypeIsNothrowAssignable<t, from_type>::value;
-#		endif
-
-#		if Z_HAS(TypeIsNothrowConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool is_nothrow_constructible = TypeIsNothrowConstructible<t, parameters...>::value;
-#		endif
-
-#		if Z_HAS(TypeIsTriviallyAssignable)
-			template <class t, class from_type>
-			static Z_CONSTANT Bool is_trivially_assignable = TypeIsTriviallyAssignable<t, from_type>::value;
-#		endif
-
-#		if Z_HAS(TypeIsTriviallyConstructible)
-			template <class t, class... parameters>
-			static Z_CONSTANT Bool is_trivially_constructible = TypeIsTriviallyConstructible<t, parameters...>::value;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, has_virtual_destructor)
-			template <class t> static Z_CONSTANT Bool has_virtual_destructor = Type<t>::has_virtual_destructor;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_abstract)
-			template <class t> static Z_CONSTANT Bool is_abstract = Type<t>::is_abstract;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_aggregate)
-			template <class t> static Z_CONSTANT Bool is_aggregate = Type<t>::is_aggregate;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_default_constructible)
-			template <class t> static Z_CONSTANT Bool is_default_constructible = Type<t>::is_default_constructible;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_empty)
-			template <class t> static Z_CONSTANT Bool is_empty = Type<t>::is_empty;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_enumeration)
-			template <class t> static Z_CONSTANT Bool is_enumeration = Type<t>::is_enumeration;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_final)
-			template <class t> static Z_CONSTANT Bool is_final = Type<t>::is_final;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_interface_class)
-			template <class t> static Z_CONSTANT Bool is_interface_class = Type<t>::is_interface_class;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_literal)
-			template <class t> static Z_CONSTANT Bool is_literal = Type<t>::is_literal;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_noexcept)
-			template <class t> static Z_CONSTANT Bool is_noexcept = Type<t>::is_noexcept;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_nullptr)
-			template <class t> static Z_CONSTANT Bool is_nullptr = Type<t>::is_nullptr;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_pod)
-			template <class t> static Z_CONSTANT Bool is_pod = Type<t>::is_pod;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_polymorphic)
-			template <class t> static Z_CONSTANT Bool is_polymorphic = Type<t>::is_polymorphic;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_template)
-			template <class t> static Z_CONSTANT Bool is_template = Type<t>::is_template;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_trivially_copy_assignable)
-			template <class t> static Z_CONSTANT Bool is_trivially_copy_assignable = Type<t>::is_trivially_copy_assignable;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_trivially_copy_constructible)
-			template <class t> static Z_CONSTANT Bool is_trivially_copy_constructible = Type<t>::is_trivially_copy_constructible;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_trivially_copyable)
-			template <class t> static Z_CONSTANT Bool is_trivially_copyable = Type<t>::is_trivially_copyable;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_trivially_default_constructible)
-			template <class t> static Z_CONSTANT Bool is_trivially_default_constructible = Type<t>::is_trivially_default_constructible;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_trivially_destructible)
-			template <class t> static Z_CONSTANT Bool is_trivially_destructible = Type<t>::is_trivially_destructible;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, is_union)
-			template <class t> static Z_CONSTANT Bool is_union = Type<t>::is_union;
-#		endif
-
-#		if Z_LANGUAGE_INCLUDES(OBJECTIVE_CPP) && Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE)
-			template <class t> static Z_CONSTANT Bool is_objective_c_instance	  = Type<t>::is_objective_c_instance;
-			template <class t> static Z_CONSTANT Bool is_objective_c_instance_pointer = Type<t>::is_objective_c_instance_pointer;
-#		endif
-#	endif
-
-#	if Z_DIALECT_HAS(CPP11, TYPE_ALIAS_TEMPLATE)
-		template <class t> using add_const		    = typename Type<t>::add_const;
-		template <class t> using add_const_volatile	    = typename Type<t>::add_const_volatile;
-		template <class t> using add_lvalue_reference	    = typename Type<t>::add_lvalue_reference;
-		template <class t> using add_pointer		    = typename Type<t>::add_pointer;
-		template <class t> using add_volatile		    = typename Type<t>::add_volatile;
-		template <class t> using class_type		    = typename Type<t>::class_type;
-		template <class t> using element_type		    = typename Type<t>::element_type;
-		template <class t> using indirectee_type	    = typename Type<t>::indirectee_type;
-		template <class t> using pointee_type		    = typename Type<t>::pointee_type;
-		template <class t> using referencee_type	    = typename Type<t>::referencee_type;
-		template <class t> using remove_array		    = typename Type<t>::remove_array;
-		template <class t> using remove_const		    = typename Type<t>::remove_const;
-		template <class t> using remove_const_this	    = typename Type<t>::remove_const_this;
-		template <class t> using remove_const_volatile	    = typename Type<t>::remove_const_volatile;
-		template <class t> using remove_const_volatile_this = typename Type<t>::remove_const_volatile_this;
-		template <class t> using remove_indirection	    = typename Type<t>::remove_indirection;
-		template <class t> using remove_member_pointer	    = typename Type<t>::remove_member_pointer;
-		template <class t> using remove_pointer		    = typename TypeRemovePointer<t>::type;
-		template <class t> using remove_reference	    = typename Type<t>::remove_reference;
-		template <class t> using remove_this		    = typename Type<t>::remove_this;
-		template <class t> using remove_volatile	    = typename Type<t>::remove_volatile;
-		template <class t> using remove_volatile_this	    = typename Type<t>::remove_volatile_this;
-		template <class t> using return_type		    = typename Type<t>::return_type;
-		template <class t> using to_const		    = typename Type<t>::to_const;
-		template <class t> using to_const_volatile	    = typename Type<t>::to_const_volatile;
-		template <class t> using to_forwardable		    = typename Type<t>::to_forwardable;
-		template <class t> using to_function		    = typename Type<t>::to_function;
-		template <class t> using to_lvalue_reference	    = typename Type<t>::to_lvalue_reference;
-		template <class t> using to_opaque		    = typename Type<t>::to_opaque;
-		template <class t> using to_pointer		    = typename Type<t>::to_pointer;
-		template <class t> using to_signed		    = typename Type<t>::to_signed;
-		template <class t> using to_unqualified		    = typename Type<t>::to_unqualified;
-		template <class t> using to_unsigned		    = typename Type<t>::to_unsigned;
-		template <class t> using to_volatile		    = typename Type<t>::to_volatile;
-		template <class t> using to_wrap		    = typename Type<t>::to_wrap;
-
-		template <class t, class klass> using add_member_pointer = typename TypeAddMemberPointer<t, klass>::type;
-		template <class t, class klass> using to_member_pointer  = typename TypeToMemberPointer <t, klass>::type;
-
-#		if Z_DIALECT_HAS(CPP11, REFERENCE_QUALIFIED_NON_STATIC_MEMBER_FUNCTION)
-			template <class t> using add_const_lvalue	   = typename Type<t>::add_const_lvalue;
-			template <class t> using add_const_rvalue	   = typename Type<t>::add_const_rvalue;
-			template <class t> using add_const_volatile_lvalue = typename Type<t>::add_const_volatile_lvalue;
-			template <class t> using add_const_volatile_rvalue = typename Type<t>::add_const_volatile_rvalue;
-			template <class t> using add_lvalue		   = typename Type<t>::add_lvalue;
-			template <class t> using add_rvalue		   = typename Type<t>::add_rvalue;
-			template <class t> using add_volatile_lvalue	   = typename Type<t>::add_volatile_lvalue;
-			template <class t> using add_volatile_rvalue	   = typename Type<t>::add_volatile_rvalue;
-			template <class t> using to_const_lvalue	   = typename Type<t>::to_const_lvalue;
-			template <class t> using to_const_rvalue	   = typename Type<t>::to_const_rvalue;
-			template <class t> using to_const_volatile_lvalue  = typename Type<t>::to_const_volatile_lvalue;
-			template <class t> using to_const_volatile_rvalue  = typename Type<t>::to_const_volatile_rvalue;
-			template <class t> using to_lvalue		   = typename Type<t>::to_lvalue;
-			template <class t> using to_rvalue		   = typename Type<t>::to_rvalue;
-			template <class t> using to_volatile_lvalue	   = typename Type<t>::to_volatile_lvalue;
-			template <class t> using to_volatile_rvalue	   = typename Type<t>::to_volatile_rvalue;
-#		endif
-
-#		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
-			template <class t> using add_noexcept    = typename Type<t>::add_noexcept;
-			template <class t> using remove_noexcept = typename Type<t>::remove_noexcept;
-#		endif
-
-#		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
-			template <class t> using add_rvalue_reference = typename Type<t>::add_rvalue_reference;
-			template <class t> using to_rvalue_reference  = typename Type<t>::to_rvalue_reference;
-#		endif
-
-#		if Z_HAS(type_parameters)
-			template <class t> using parameters = typename Type<t>::parameters;
-#		endif
-
-#		if Z_HAS(type_underlying_type)
-			template <class t> using underlying_type = typename Type<t>::underlying_type;
-#		endif
-
-#		if Z_HAS(type_parameter)
-			template <class t, UInt index> using parameter = typename Type<t>::template parameter<index>;
-#		endif
+#		undef Z_z_TRANSFORM
 #	endif
 }
 
