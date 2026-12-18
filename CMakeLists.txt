@@ -19,11 +19,19 @@ endif()
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/API/Z/version.h" _)
 string(REGEX MATCH ".*Z_LIBRARY_VERSION_STRING \"([^\n]*)\".*" _ ${_})
 
-project(Zeta
-	VERSION ${CMAKE_MATCH_1}
-	LANGUAGES C
-	DESCRIPTION "Header-only general purpose library"
-	HOMEPAGE_URL "https://zeta.st")
+if(DEFINED Zeta_WITH_TESTS AND Zeta_WITH_TESTS)
+	project(Zeta
+		VERSION ${CMAKE_MATCH_1}
+		LANGUAGES C CXX
+		DESCRIPTION "Header-only general purpose library"
+		HOMEPAGE_URL "https://zeta.st")
+else()
+	project(Zeta
+		VERSION ${CMAKE_MATCH_1}
+		LANGUAGES C
+		DESCRIPTION "Header-only general purpose library"
+		HOMEPAGE_URL "https://zeta.st")
+endif()
 
 unset(_)
 
@@ -72,6 +80,11 @@ option(${PROJECT_NAME}_WITH_STANDARD_DOCUMENTS
 "${PROJECT_NAME}: \
 Install the standard text documents distributed with the package: \
 AUTHORS, COPYING, COPYING.LESSER, HISTORY and README."
+NO)
+
+option(${PROJECT_NAME}_WITH_TESTS
+"${PROJECT_NAME}: \
+Build the tests."
 NO)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
@@ -134,6 +147,78 @@ endif()
 
 if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION OR ${PROJECT_NAME}_WITH_PDF_DOCUMENTATION)
 	add_subdirectory(documentation)
+endif()
+
+if(${PROJECT_NAME}_WITH_TESTS)
+	include(CTest)
+
+	file(GLOB _test_sources
+		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.c"
+		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.cpp")
+
+	foreach(_test_source IN LISTS _test_sources)
+		if(_test_source MATCHES "\\.cpp$")
+			set(_test_language CXX)
+			set(_test_standard 98)
+		elseif(_test_source MATCHES "\\.c$")
+			set(_test_language C)
+			set(_test_standard 89)
+		else()
+			continue()
+		endif()
+
+		file(STRINGS "${_test_source}" _test_header LIMIT_COUNT 1)
+		string(REGEX REPLACE "^/\\*[ \t]*Zeta[ \t]*-[ \t]*" "" _test_title "${_test_header}")
+		string(REGEX REPLACE "[ \t]*\\*/[ \t]*$" "" _test_title "${_test_title}")
+		string(REGEX REPLACE "[ \t]*\\((C\\+\\+[0-9]+|C[0-9]+)\\)[ \t]*$" "" _test_title "${_test_title}")
+		string(REGEX MATCHALL "\\([^()]*\\)" _test_parentheses "${_test_header}")
+
+		if(_test_parentheses)
+			list(GET _test_parentheses -1 _test_parenthesis)
+			string(REGEX MATCH "[0-9]+" _standard "${_test_parenthesis}")
+
+			if(_standard)
+				set(_test_standard "${_standard}")
+			endif()
+		endif()
+
+		get_filename_component(_test_filename "${_test_source}" NAME)
+		set(_test_target "${_test_filename}")
+
+		if(_test_language STREQUAL "C" AND _test_standard EQUAL 89)
+			set(_test_standard 90)
+		endif()
+
+		add_executable(${_test_target} "${_test_source}")
+
+		set_target_properties(${_test_target} PROPERTIES
+			${_test_language}_STANDARD ${_test_standard}
+			${_test_language}_STANDARD_REQUIRED YES
+			${_test_language}_EXTENSIONS NO)
+
+		target_link_libraries(${_test_target} PRIVATE ${PROJECT_NAME})
+
+		if(NOT _test_title)
+			set(_test_title "${_test_target}")
+		endif()
+
+		add_test(
+			NAME "${_test_title}"
+			COMMAND ${_test_target}
+			WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+	endforeach()
+
+	unset(_test_source     )
+	unset(_test_sources    )
+	unset(_test_language   )
+	unset(_test_standard   )
+	unset(_standard	       )
+	unset(_test_header     )
+	unset(_test_title      )
+	unset(_test_parentheses)
+	unset(_test_parenthesis)
+	unset(_test_filename   )
+	unset(_test_target     )
 endif()
 
 if(NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
