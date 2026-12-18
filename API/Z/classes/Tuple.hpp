@@ -11,7 +11,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 #include <Z/inspection/language.h>
 
-#if Z_DIALECT_HAS(CPP11, EXTENDED_VARIADIC_TEMPLATE_TEMPLATE_PARAMETERS) /* ¿No es necesario, basta con VARIADIC_TEMPLATE? */
+#if Z_DIALECT_HAS(CPP11, EXTENDED_VARIADIC_TEMPLATE_TEMPLATE_PARAMETERS)
 #	include <Z/traits/type.hpp>
 
 #	define Z_HAS_Tuple 1
@@ -77,11 +77,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 			typedef typename Element::type type;
 		};
 
-#		if !Z_DIALECT_HAS(CPP11, INHERITING_CONSTRUCTORS)
+#		if Z_DIALECT_HAS(CPP11, INHERITING_CONSTRUCTORS)
 			using Super::Super;
-
-
 #		else
+
 			Z_INLINE Tuple()
 				Z_DEFAULTED({})
 
@@ -93,6 +92,11 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 		template <UInt index>
 		Z_INLINE typename At<index>::type &at() Z_NOTHROW
+			{return At<index>::Element::value;}
+
+
+		template <UInt index>
+		Z_INLINE typename At<index>::type &get() Z_NOTHROW
 			{return At<index>::Element::value;}
 
 
@@ -111,6 +115,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 	};}
 
+	namespace Zeta {template <> class Tuple<> {};}
+
 #	if	defined(Z_WITH_STD)			 && \
 		Z_DIALECT_HAS(CPP17, STRUCTURED_BINDING) && \
 		defined(__has_include)			 && \
@@ -118,8 +124,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 #		include <tuple>
 
-
-#		define Z_z_IMPLEMENTATION(qualifiers)										\
+#		define Z_z_IMPLEMENTATION(qualifiers, transform)								\
 																\
 			template <class... t>											\
 			struct std::tuple_size<qualifiers Zeta::Tuple<t...> > {							\
@@ -128,14 +133,14 @@ Released under the terms of the GNU Lesser General Public License v3. */
 																\
 			template <std::size_t i, class... t>									\
 			struct std::tuple_element<i, qualifiers Zeta::Tuple<t...> > {						\
-				typedef typename Zeta::Type<typename Zeta::Tuple<t...>::template At<i>::type>::add_const type;	\
+				typedef typename Zeta::Type<typename Zeta::Tuple<t...>::template At<i>::type>::transform type;	\
 			};
 
 
-		Z_z_IMPLEMENTATION(Z_EMPTY	 )
-		Z_z_IMPLEMENTATION(const	 )
-		Z_z_IMPLEMENTATION(const volatile)
-		Z_z_IMPLEMENTATION(	 volatile)
+		Z_z_IMPLEMENTATION(Z_EMPTY	 , type		     )
+		Z_z_IMPLEMENTATION(const	 , add_const	     )
+		Z_z_IMPLEMENTATION(const volatile, add_const_volatile)
+		Z_z_IMPLEMENTATION(	 volatile, add_volatile	     )
 
 #		undef Z_z_IMPLEMENTATION
 #	endif
