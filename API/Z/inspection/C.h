@@ -13,22 +13,26 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #include <Z/macros/token.h>
 
 #ifndef Z_C
-#	if !defined(__STDC__) && !defined(__cplusplus)
-#		define Z_C Z_C78
-#	elif !defined(__STDC_VERSION__)
+#	if defined(__STDC_VERSION__)
+#		if __STDC_VERSION__ >= 202311L
+#			define Z_C Z_C23
+#		elif __STDC_VERSION__ >= 201710L
+#			define Z_C Z_C17
+#		elif __STDC_VERSION__ >= 201112L
+#			define Z_C Z_C11
+#		elif __STDC_VERSION__ >= 199901L
+#			define Z_C Z_C99
+#		elif __STDC_VERSION__ >= 199409L
+#			define Z_C Z_C95
+#		else
+#			define Z_C Z_C90
+#		endif
+#	elif defined(_MSC_VER) && !defined(__STDC__) && !defined(__cplusplus)
 #		define Z_C Z_C89
-#	elif __STDC_VERSION__ >= 202311L
-#		define Z_C Z_C23
-#	elif __STDC_VERSION__ >= 201710L
-#		define Z_C Z_C17
-#	elif __STDC_VERSION__ >= 201112L
-#		define Z_C Z_C11
-#	elif __STDC_VERSION__ >= 199901L
-#		define Z_C Z_C99
-#	elif __STDC_VERSION__ >= 199409L
-#		define Z_C Z_C95
+#	elif !defined(__STDC__) && !defined(__cplusplus)
+#		define Z_C Z_C78
 #	else
-#		define Z_C Z_C90
+#		define Z_C Z_C89
 #	endif
 #endif
 
