@@ -1,5 +1,7 @@
 # Zeta
 
+[![](https://github.com/redcode/Zeta/actions/workflows/test-library.yml/badge.svg)](https://github.com/redcode/Zeta/actions/workflows/test-library.yml)
+
 ## Installation
 
 ### <sub><img src="https://zxe.io/software/Zeta/assets/images/debian-icon.svg" height="24" width="20"></sub> Debian, <sub><img src="https://zxe.io/software/Zeta/assets/images/ubuntu-icon.svg" height="24" width="25"></sub> Ubuntu and other Debian-based Linux distributions

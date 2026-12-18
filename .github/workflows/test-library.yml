@@ -1,0 +1,75 @@
+name: Test library
+
+on:
+  push:
+    branches: [master]
+    paths:
+    - '.github/workflows/test-library.yml'
+    - 'API/**'
+    - 'CMake/**'
+    - 'sources/**'
+    - 'support/**'
+    - 'CMakeLists.txt'
+  pull_request:
+    paths:
+    - '.github/workflows/test-library.yml'
+    - 'API/**'
+    - 'CMake/**'
+    - 'sources/**'
+    - 'support/**'
+    - 'CMakeLists.txt'
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 'Operating system'
+        required: true
+        type: choice
+        options: [macos-latest, ubuntu-latest, windows-latest]
+        default: ubuntu-latest
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CMAKE_BUILD_TYPE: Release
+  Zeta_WITH_CMAKE_SUPPORT: YES
+  Zeta_WITH_HTML_DOCUMENTATION: NO
+  Zeta_WITH_PDF_DOCUMENTATION: NO
+  Zeta_WITH_PKGCONFIG_SUPPORT: YES
+  Zeta_WITH_STANDARD_DOCUMENTS: NO
+  Zeta_WITH_TESTS: YES
+
+jobs:
+  test-library:
+    name: "build-and-test-library (os: ${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: >-
+          ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', github.event.inputs.os))
+          || fromJSON('["macos-latest", "ubuntu-latest", "windows-latest"]') }}
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Configure CMake
+      run: >-
+        cmake
+        -DCMAKE_BUILD_TYPE=${{ env.CMAKE_BUILD_TYPE }}
+        -DZeta_WITH_CMAKE_SUPPORT=${{ env.Zeta_WITH_CMAKE_SUPPORT }}
+        -DZeta_WITH_HTML_DOCUMENTATION=${{ env.Zeta_WITH_HTML_DOCUMENTATION }}
+        -DZeta_WITH_PDF_DOCUMENTATION=${{ env.Zeta_WITH_PDF_DOCUMENTATION }}
+        -DZeta_WITH_PKGCONFIG_SUPPORT=${{ env.Zeta_WITH_PKGCONFIG_SUPPORT }}
+        -DZeta_WITH_STANDARD_DOCUMENTS=${{ env.Zeta_WITH_STANDARD_DOCUMENTS }}
+        -DZeta_WITH_TESTS=${{ env.Zeta_WITH_TESTS }}
+        -B "${{ github.workspace }}/build"
+        -S "${{ github.workspace }}"
+
+    - name: Build
+      run: cmake --build "${{ github.workspace }}/build" --config ${{ env.CMAKE_BUILD_TYPE }} --verbose
+
+    - name: Test
+      working-directory: ${{ github.workspace }}/build
+      run: ctest --build-config ${{ env.CMAKE_BUILD_TYPE }} --output-on-failure
