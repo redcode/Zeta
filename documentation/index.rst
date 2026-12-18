@@ -1,4 +1,4 @@
-.. Z documentation master file, created by
+.. Zeta documentation master file, created by
    sphinx-quickstart on Sun Sep 20 02:49:00 2020.
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
