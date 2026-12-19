@@ -1,47 +1,19 @@
 # Zeta
 
 [![](https://github.com/redcode/Zeta/actions/workflows/test-library.yml/badge.svg)](https://github.com/redcode/Zeta/actions/workflows/test-library.yml)
+[![](https://github.com/redcode/Zeta/actions/workflows/build-documentation.yml/badge.svg)](https://github.com/redcode/Zeta/actions/workflows/build-documentation.yml)
+
+## Introduction
+
+[Zeta](https://zxe.io/software/Zeta) is a [header-only](https://en.wikipedia.org/wiki/Header-only), multi-platform, dependency-free library written in C and C++ whose main purpose is to make writing portable code easier. It provides a unified abstraction over the differences between compilers, language standards, architectures, operating systems and [data models](https://www.usenix.org/legacy/publications/login/standards/10.data.html). This saves programmers a large amount of preprocessor conditional code and makes projects easier to maintain.
+
+Zeta's inspection system determines what the compiler and target platform actually provide and exposes it through a consistent interface. This makes features that may not be available in every language dialect or environment, such as fixed-width integral types in C89, uniformly accessible. Zeta does not depend on an operating system or on any external library, so it can be used both in [bare-metal](https://en.wikipedia.org/wiki/Bare_machine), freestanding or resource-constrained environments and in high-level applications built on top of large frameworks.
+
+In addition to this abstraction layer, Zeta is a toolbox of general-purpose utilities: macros for working with tokens and language features, C++ traits and metaprogramming facilities, reusable classes such as coordinates, functors, tuples and string views, and descriptions of common data formats and protocols. Every component lives in its own header and can be included only when needed. Zeta supports C89 and C++98 toolchains as well as modern implementations, and is intended neither to impose a framework nor to replace the [standard library](https://en.wikipedia.org/wiki/Standard_library).
 
 ## Installation
 
-### <sub><img src="https://zxe.io/software/Zeta/assets/images/debian-icon.svg" height="24" width="20"></sub> Debian, <sub><img src="https://zxe.io/software/Zeta/assets/images/ubuntu-icon.svg" height="24" width="25"></sub> Ubuntu and other Debian-based Linux distributions
-
-First, add the `zxe` repository and update the package index:
-
-```shell
-sudo mkdir -pm700 /root/.gnupg
-sudo mkdir -pm755 /etc/apt/keyrings
-sudo gpg --no-default-keyring --keyring /etc/apt/keyrings/zxe-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys FE214A38D6A0C01D9AF514EE841EA3BD3A7E1487
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/zxe-archive-keyring.gpg] https://zxe.io/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/zxe.list
-sudo apt update
-```
-
-Then install the package:
-
-```shell
-sudo apt install libzeta-dev
-```
-
-### <sub><img src="https://zxe.io/software/Zeta/assets/images/gentoo-icon.svg" height="24" width="24"></sub> Gentoo
-
-First, add and sync the [`zxe`](https://github.com/redcode/zxe-gentoo-overlay) overlay:
-
-```shell
-eselect repository add zxe git https://github.com/redcode/zxe-gentoo-overlay.git
-emaint sync --repo zxe
-```
-
-Then install the library:
-
-```shell
-emerge dev-libs/zeta
-```
-
-### <sub><img src="https://zxe.io/software/Zeta/assets/images/homebrew-icon.svg" height="24" width="16"></sub> Homebrew
-
-```shell
-brew install redcode/zxe/zeta
-```
+The Zeta library is available through various package managers. For an up-to-date list and installation instructions, see the "[Installation](https://github.com/redcode/Zeta/wiki/Installation)" page on the repository wiki.
 
 ## Installation from source code
 
@@ -65,7 +37,7 @@ The resulting build files can be configured by passing options to `cmake`. To sh
 cmake -LAH -N -B .
 ```
 
-If in doubt, read the [CMake documentation](https://cmake.org/documentation/) for more information on configuration options. The following two standard CMake options are relevant:
+If in doubt, read the [CMake documentation](https://cmake.org/documentation/) for more information on configuration options. The following standard options of CMake are relevant:
 
 * <span id="cmake_option_cmake_build_type">**<code>-D[CMAKE_BUILD_TYPE](https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html)=(Debug|Release|RelWithDebInfo|MinSizeRel)</code>**</span>  
 	Choose the type of build (configuration) to generate.  
@@ -99,8 +71,8 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	The default is `NO`.
 
 * <span id="cmake_option_zeta_with_pdf_documentation">**`-DZeta_WITH_PDF_DOCUMENTATION=(YES|NO)`**</span>  
-	Build and install the documentation in PDF format.
-	It requires Sphinx and LaTeX with PDF support.
+	Build and install the documentation in PDF format.  
+	It requires Sphinx and LaTeX with PDF support.  
 	The default is `NO`.
 
 * <span id="cmake_option_zeta_with_pkgconfig_support">**`-DZeta_WITH_PKGCONFIG_SUPPORT=(YES|NO)`**</span>  
@@ -108,7 +80,11 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	The default is `NO`.
 
 * <span id="cmake_option_zeta_with_standard_documents">**`-DZeta_WITH_STANDARD_DOCUMENTS=(YES|NO)`**</span>  
-	Install the standard text documents distributed with the package: [`AUTHORS`](AUTHORS), [`COPYING`](COPYING), [`COPYING.LESSER`](COPYING.LESSER), [`HISTORY`](HISTORY) and [`README`](README).  
+	Install the standard text documents distributed with the package: [`AUTHORS`](AUTHORS), [`COPYING`](COPYING), [`COPYING.LESSER`](COPYING.LESSER), [`HISTORY`](HISTORY), [`README`](README) and [`THANKS`](THANKS).  
+	The default is `NO`.
+
+* <span id="cmake_option_zeta_with_tests">**`-DZeta_WITH_TESTS=(YES|NO)`**</span>  
+	Build the test suite.  
 	The default is `NO`.
 
 ### Build and install
@@ -121,6 +97,54 @@ cmake --install . [--config <configuration>]
 ```
 
 The [`--config`](https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake-build-config) option is only necessary for those [CMake generators](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html) that ignore [`CMAKE_BUILD_TYPE`](#cmake_option_cmake_build_type) (e.g., Xcode and Visual Studio).
+
+### TL;DR
+
+Use the following to install the library along with the development files into `$HOME/.local`:
+
+```shell
+mkdir work && cd work
+git clone https://github.com/redcode/Zeta.git
+cd Zeta
+mkdir build && cd build
+cmake \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX="$HOME/.local" \
+	-DZeta_WITH_CMAKE_SUPPORT=YES \
+	-DZeta_WITH_PKGCONFIG_SUPPORT=YES \
+	..
+cmake --install . --config Release
+```
+
+<sup>**[<sub><img src="https://zxe.io/software/Zeta/assets/images/sh.svg" height="14" width="19"></sub> install-Zeta.sh](https://zxe.io/software/Zeta/scripts/install-Zeta.sh)**</sup>
+
+## Integration
+
+### As an external dependency in CMake-based projects
+
+Zeta [includes](#cmake_option_zeta_with_cmake_support) a [config-file package](https://cmake.org/cmake/help/latest/manual/cmake-packages.7.html#config-file-packages) for integration into CMake-based projects, as well as a [find-module](https://cmake.org/cmake/help/latest/manual/cmake-packages.7.html#find-module-packages) (<code>CMake/[FindZeta.cmake](CMake/FindZeta.cmake)</code> inside its source code tree) that you can copy to a directory in your [`CMAKE_MODULE_PATH`](https://cmake.org/cmake/help/latest/variable/CMAKE_MODULE_PATH.html). CMake searches for find-modules before config-file packages, so the find-module takes precedence, even if the config-file package is installed. To prefer the config-file package, set [`CMAKE_FIND_PACKAGE_PREFER_CONFIG`](https://cmake.org/cmake/help/latest/variable/CMAKE_FIND_PACKAGE_PREFER_CONFIG.html) to `YES`. Use [`find_package`](https://cmake.org/cmake/help/latest/command/find_package.html) to find the `Zeta` package. This creates the `Zeta` imported [interface library](https://cmake.org/cmake/help/latest/manual/cmake-buildsystem.7.html#interface-libraries) target.
+
+Example:
+
+```cmake
+find_package(Zeta REQUIRED)
+target_link_libraries(your-target Zeta)
+```
+
+### As a CMake subproject
+
+To embed the Zeta library as a CMake subproject, extract its [source code tarball](https://zxe.io/software/Zeta/download) (or clone its repository) into a subdirectory of another project. Then use [`add_subdirectory`](https://cmake.org/cmake/help/latest/command/add_subdirectory.html) in the parent project to add the Zeta source code tree to the build process.
+
+Example:
+
+```cmake
+add_subdirectory(dependencies/Zeta)
+target_link_libraries(your-target Zeta)
+```
+
+### Non-CMake-based projects
+
+Since Zeta is header-only, there is no library to build or link. Just copy or install it wherever you prefer and add the directory containing the `Z/` headers (`API` inside the Zeta source code tree) to your project's include path.
 
 ## License
 
