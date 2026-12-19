@@ -42,7 +42,7 @@ env:
 
 jobs:
   test-library:
-    name: "build-and-test-library (os: ${{ matrix.os }})"
+    name: "test-library (os: ${{ matrix.os }})"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
