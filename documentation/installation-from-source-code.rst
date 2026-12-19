@@ -46,7 +46,7 @@ The resulting build files can be configured by passing options to ``cmake``. To 
 
    cmake -LAH -N -B .
 
-If in doubt, read the `CMake documentation <https://cmake.org/documentation/>`_ for more information on configuration options. The following two standard CMake options are relevant:
+If in doubt, read the `CMake documentation <https://cmake.org/documentation/>`_ for more information on configuration options. The following standard options of CMake are relevant:
 
 .. option:: -DCMAKE_BUILD_TYPE=(Debug|Release|RelWithDebInfo|MinSizeRel)
 
@@ -101,7 +101,12 @@ Package-specific options are prefixed with ``Zeta_`` and are as follows:
 
 .. option:: -DZeta_WITH_STANDARD_DOCUMENTS=(YES|NO)
 
-   Install the standard text documents distributed with the package: :file:`AUTHORS`, :file:`COPYING`, :file:`COPYING.LESSER`, :file:`HISTORY` and :file:`README`. |br| |nl|
+   Install the standard text documents distributed with the package: :file:`AUTHORS`, :file:`COPYING`, :file:`COPYING.LESSER`, :file:`HISTORY`, :file:`README` and :file:`THANKS`. |br| |nl|
+   The default is ``NO``.
+
+.. option:: -DZeta_WITH_TESTS=(YES|NO)
+
+   Build the test suite. |br| |nl|
    The default is ``NO``.
 
 Build and install
