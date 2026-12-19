@@ -1,0 +1,63 @@
+name: Build documentation
+
+on:
+  push:
+    branches: [master]
+    paths:
+    - '.github/workflows/build-documentation.yml'
+    - 'CMake/FindSphinx.cmake'
+    - 'documentation/**'
+    - 'CMakeLists.txt'
+  pull_request:
+    paths:
+    - '.github/workflows/build-documentation.yml'
+    - 'CMake/FindSphinx.cmake'
+    - 'documentation/**'
+    - 'CMakeLists.txt'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CMAKE_BUILD_TYPE: Release
+  Zeta_WITH_CMAKE_SUPPORT: NO
+  Zeta_WITH_HTML_DOCUMENTATION: YES
+  Zeta_WITH_PDF_DOCUMENTATION: YES
+  Zeta_WITH_PKGCONFIG_SUPPORT: NO
+  Zeta_WITH_STANDARD_DOCUMENTS: NO
+  Zeta_WITH_TESTS: NO
+
+jobs:
+  build-documentation:
+    name: build-documentation
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install build tools
+      run: |
+        sudo apt-get update
+        sudo apt-get -y install texlive-full
+        pip install --user sphinx
+
+    - name: Configure CMake
+      run: >-
+        cmake
+        -DCMAKE_BUILD_TYPE=${{ env.CMAKE_BUILD_TYPE }}
+        -DZeta_WITH_CMAKE_SUPPORT=${{ env.Zeta_WITH_CMAKE_SUPPORT }}
+        -DZeta_WITH_HTML_DOCUMENTATION=${{ env.Zeta_WITH_HTML_DOCUMENTATION }}
+        -DZeta_WITH_PDF_DOCUMENTATION=${{ env.Zeta_WITH_PDF_DOCUMENTATION }}
+        -DZeta_WITH_PKGCONFIG_SUPPORT=${{ env.Zeta_WITH_PKGCONFIG_SUPPORT }}
+        -DZeta_WITH_STANDARD_DOCUMENTS=${{ env.Zeta_WITH_STANDARD_DOCUMENTS }}
+        -DZeta_WITH_TESTS=${{ env.Zeta_WITH_TESTS }}
+        -B "${{ github.workspace }}/build"
+        -S "${{ github.workspace }}"
+
+    - name: Build HTML documentation
+      run: cmake --build "${{ github.workspace }}/build" --config ${{ env.CMAKE_BUILD_TYPE }} --target Zeta-Documentation-HTML --verbose
+
+    - name: Build PDF documentation
+      run: cmake --build "${{ github.workspace }}/build" --config ${{ env.CMAKE_BUILD_TYPE }} --target Zeta-Documentation-PDF --verbose
