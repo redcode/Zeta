@@ -84,7 +84,7 @@ NO)
 
 option(${PROJECT_NAME}_WITH_TESTS
 "${PROJECT_NAME}: \
-Build the tests."
+Build the test suite."
 NO)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")

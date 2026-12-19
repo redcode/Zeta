@@ -8,6 +8,12 @@
 
 find_package(Sphinx REQUIRED)
 
+file(READ "${PROJECT_SOURCE_DIR}/README" _)
+string(REGEX MATCH ".*Copyright \\(C\\) ([^ ]+) (([^. \t\n]+ ?)*[^. \t\n]+).*" _ ${_})
+set(_copyright_year ${CMAKE_MATCH_1})
+set(_author	    ${CMAKE_MATCH_2})
+unset(_)
+
 if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION)
 	set(_html_documentation_output "${CMAKE_CURRENT_BINARY_DIR}/HTML")
 
@@ -24,6 +30,8 @@ if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION)
 			"-Dproject=${PROJECT_NAME}"
 			"-Dversion=${PROJECT_VERSION}"
 			"-Drelease=${PROJECT_VERSION}"
+			"-Dauthor=${_author}"
+			"-Dcopyright=${_copyright_year} ${_author}"
 			${_html_theme_option}
 			"-Dhtml_title=${PROJECT_NAME} Documentation"
 			"${CMAKE_CURRENT_SOURCE_DIR}"
@@ -56,6 +64,8 @@ if(${PROJECT_NAME}_WITH_PDF_DOCUMENTATION)
 			"-Dproject=${PROJECT_NAME}"
 			"-Dversion=${PROJECT_VERSION}"
 			"-Drelease=${PROJECT_VERSION}"
+			"-Dauthor=${_author}"
+			"-Dcopyright=${_copyright_year} ${_author}"
 			"${CMAKE_CURRENT_SOURCE_DIR}"
 			"${_latex_documentation_output}"
 		WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
@@ -87,6 +97,11 @@ if(${PROJECT_NAME}_WITH_PDF_DOCUMENTATION)
 		DESTINATION "${CMAKE_INSTALL_DOCDIR}"
 		RENAME "${PROJECT_NAME}-${PROJECT_VERSION}-documentation.pdf"
 		COMPONENT ${PROJECT_NAME}_Documentation)
+
+	unset(_pdf_documentation_output)
 endif()
+
+unset(_copyright_year)
+unset(_author	     )
 
 # documentation/CMakeLists.txt EOF

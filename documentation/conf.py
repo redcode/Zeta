@@ -3,11 +3,10 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-author = u'Manuel Sainz de Baranda y Goñi'
-copyright = u'2006-2026 Manuel Sainz de Baranda y Goñi'
-extensions = ['breathe']
+extensions = ['sphinx.ext.autosectionlabel']
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
-breathe_domain_by_extension = {'h': 'c'}
-html_static_path = ['_static']
+autosectionlabel_prefix_document = True
+#html_theme = 'haiku'
+html_static_path = []
 latex_elements = {'releasename': 'Version'}
