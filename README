@@ -1,0 +1,184 @@
+
+                           ______ ____________  ___
+                          |__   /|  ___|__  __|/   \
+                            /  /_|  __|  |  | /  *  \
+                           /_____|_____| |__|/__/ \__\
+
+                                    Zeta v0.1
+
+             Copyright (C) 2006-2026 Manuel Sainz de Baranda y Goñi
+      Released under the terms of the GNU Lesser General Public License v3
+
+                          https://zxe.io/software/Zeta
+
+
+1.  Introduction
+================
+
+Zeta is a header-only, multi-platform, dependency-free library written in C and
+C++ whose main purpose is to make writing portable code easier. It provides a
+unified abstraction over the differences between compilers, language standards,
+architectures, operating systems and data models. This saves programmers a large
+amount of preprocessor conditional code and makes projects easier to maintain.
+
+Zeta's inspection system determines what the compiler and target platform
+actually provide and exposes it through a consistent interface. This makes
+features that may not be available in every language dialect or environment,
+such as fixed-width integral types in C89, uniformly accessible. Zeta does not
+depend on an operating system or on any external library, so it can be used both
+in bare-metal, freestanding or resource-constrained environments and in high-
+level applications built on top of large frameworks.
+
+In addition to this abstraction layer, Zeta is a toolbox of general-purpose
+utilities: macros for working with tokens and language features, C++ traits and
+metaprogramming facilities, reusable classes such as coordinates, functors,
+tuples and string views, and descriptions of common data formats and protocols.
+Every component lives in its own header and can be included only when needed.
+Zeta supports C89 and C++98 toolchains as well as modern implementations, and is
+intended neither to impose a framework nor to replace the standard library.
+
+
+2.  Installation
+================
+
+2.1.  Prerequisites
+
+You will need CMake v3.12 or later to install the package and, optionally,
+a recent version of Sphinx to compile the documentation. Also, make sure that
+you have LaTeX with PDF support installed on your system if you want to generate
+the documentation in PDF format.
+
+3.2.  Configure
+
+Once the prerequisites are met, create a directory and run `cmake` from there to
+prepare the build system:
+
+    $ mkdir build
+    $ cd build
+    $ cmake [options] <Zeta-project-directory>
+
+The resulting build files can be configured by passing options to `cmake`. To
+show a complete list of those available along with their current settings, type
+the following:
+
+    $ cmake -LAH -N -B .
+
+If in doubt, read the CMake documentation for more information on configuration
+options. The following standard options of CMake are relevant:
+
+    -DCMAKE_BUILD_TYPE=(Debug|Release|RelWithDebInfo|MinSizeRel)
+        Choose the type of build (configuration) to generate.
+        The default is `Release`.
+
+    -DCMAKE_INSTALL_PREFIX="<path>"
+        Specify the installation prefix.
+        The default is `/usr/local` (on UNIX and UNIX-like operating systems).
+
+Package-specific options are prefixed with `Zeta_` and are as follows:
+
+    -DZeta_INSTALL_CMAKEDIR="<path>"
+        Specify the directory in which to install the CMake config-file package.
+        The default is `"${CMAKE_INSTALL_DATAROOTDIR}/Zeta/cmake"`.
+
+    -DZeta_INSTALL_PKGCONFIGDIR="<path>"
+        Specify the directory in which to install the pkg-config file.
+        The default is `"${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig"`.
+
+    -DZeta_SPHINX_HTML_THEME="[<name>]"
+        Specify the Sphinx theme for the documentation in HTML format.
+        The default is `""` (use the default theme).
+
+    -DZeta_WITH_CMAKE_SUPPORT=(YES|NO)
+        Generate and install the CMake config-file package.
+        The default is `NO`.
+
+    -DZeta_WITH_HTML_DOCUMENTATION=(YES|NO)
+        Build and install the documentation in HTML format.
+        It requires Sphinx.
+        The default is `NO`.
+
+    -DZeta_WITH_PDF_DOCUMENTATION=(YES|NO)
+        Build and install the documentation in PDF format.
+        It requires Sphinx and LaTeX with PDF support.
+        The default is `NO`.
+
+    -DZeta_WITH_PKGCONFIG_SUPPORT=(YES|NO)
+        Generate and install the pkg-config file.
+        The default is `NO`.
+
+    -DZeta_WITH_STANDARD_DOCUMENTS=(YES|NO)
+        Install the standard text documents distributed with the package:
+        AUTHORS, COPYING, COPYING.LESSER, HISTORY, README and THANKS.
+        The default is `NO`.
+
+    -DZeta_WITH_TESTS=(YES|NO)
+        Build the test suite.
+        The default is `NO`.
+
+2.3.  Build and install
+
+Finally, once the build system is configured according to your needs, build and
+install the package:
+
+    $ cmake --build . [--config (Debug|Release|RelWithDebInfo|MinSizeRel)]
+    # cmake --install . [--config <configuration>]
+
+The `--config` option is only necessary for those CMake generators that ignore
+`CMAKE_BUILD_TYPE` (e.g., Xcode and Visual Studio).
+
+
+3.  Integration
+===============
+
+3.1.  As an external dependency in CMake-based projects
+
+Zeta includes a config-file package for integration into CMake-based projects,
+as well as a find-module (`CMake/FindZeta.cmake` inside its source code tree)
+that you can copy to a directory in your `CMAKE_MODULE_PATH`. CMake searches for
+find-modules before config-file packages, so the find-module takes precedence,
+even if the config-file package is installed. To prefer the config-file package,
+set `CMAKE_FIND_PACKAGE_PREFER_CONFIG` to `YES`. Use `find_package` to find the
+`Zeta` package. This creates the `Zeta` imported interface library target.
+
+Example:
+
+    find_package(Zeta REQUIRED)
+    target_link_libraries(your-target Zeta)
+
+3.2.  As a CMake subproject
+
+To embed the Zeta library as a CMake subproject, extract its source code tarball
+(or clone its repository) into a subdirectory of another project. Then use
+`add_subdirectory` in the parent project to add the Zeta source code tree to the
+build process.
+
+Example:
+
+    add_subdirectory(dependencies/Zeta)
+    target_link_libraries(your-target Zeta)
+
+3.3.  Non-CMake-based projects
+
+Since Zeta is header-only, there is no library to build or link. Just copy or
+install it wherever you prefer and add the directory containing the `Z/` headers
+(`API` inside the Zeta source code tree) to your project's include path.
+
+
+6.  License
+===========
+
+This library is free software: you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This library is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License along
+with this library. If not, see <http://www.gnu.org/licenses/>.
+
+
+________________________________________________________________________________
+Last update: 2026-12-19                                               README EOF
