@@ -56,31 +56,27 @@ namespace Zeta {struct OpaqueMemberFunctionPointer {
 		// condition expressions enclosed in parentheses.		    |
 		//=================================================================='
 
-		template <class m, class = typename TypeIf<
-			(sizeof(m) <= maximum_size &&
-			 (sizeof(m) == maximum_size || minimum_size == maximum_size))
-		>::type>
+		template <class m, class = typename TypeIf<(
+			sizeof(m) <= maximum_size &&
+			(sizeof(m) == maximum_size || minimum_size == maximum_size)
+		)>::type>
 		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
 			{
-			typedef typename Type<m>::to_opaque opaque_type;
+			typedef typename Type<m>::to_opaque Opaque;
 
-			*reinterpret_cast<opaque_type *>(value) =
-				*reinterpret_cast<const opaque_type *>(&pointer);
+			*reinterpret_cast<Opaque *>(value) = *reinterpret_cast<const Opaque *>(&pointer);
 			}
 
 
-		template <class m, class = typename TypeIf<
-			(sizeof(m) < maximum_size && minimum_size != maximum_size)
-		>::type, bool = true> // Dummy parameter needed to avoid template collision.
+		template <class m, class = typename TypeIf<(
+			sizeof(m) < maximum_size && minimum_size != maximum_size
+		)>::type, bool = true> // Dummy parameter needed to avoid template collision.
 		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
 			{
-			typedef typename Type<m>::to_opaque opaque_type;
+			typedef typename Type<m>::to_opaque Opaque;
 
-			*reinterpret_cast<opaque_type *>(value) =
-				*reinterpret_cast<const opaque_type *>(&pointer);
-
-			for (USize i = sizeof(m); i < sizeof(value); ++i)
-				value[i] = 0;
+			*reinterpret_cast<Opaque *>(value) = *reinterpret_cast<const Opaque *>(&pointer);
+			for (USize i = sizeof(m); i < sizeof(value);) value[i++] = 0;
 			}
 
 
@@ -88,23 +84,17 @@ namespace Zeta {struct OpaqueMemberFunctionPointer {
 		template <class m>
 		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
 			{
-			typedef typename Type<m>::to_opaque opaque_type;
+			typedef typename Type<m>::to_opaque Opaque;
 
-			*reinterpret_cast<opaque_type *>(value) =
-				*reinterpret_cast<const opaque_type *>(&pointer);
-
-			for (USize i = sizeof(m); i < sizeof(value); ++i)
-				value[i] = 0;
+			*reinterpret_cast<Opaque *>(value) = *reinterpret_cast<const Opaque *>(&pointer);
+			for (USize i = sizeof(m); i < sizeof(value);) value[i++] = 0;
 			}
 #	endif
 
 
 	template <class m>
 	Z_INLINE operator m() const Z_NOTHROW
-		{
-		typedef typename Type<m>::to_wrap wrap_type;
-		return reinterpret_cast<const wrap_type *>(value)->value;
-		}
+		{return reinterpret_cast<const typename Type<m>::to_wrap *>(value)->value;}
 
 
 };}
