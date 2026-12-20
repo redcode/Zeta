@@ -10,19 +10,95 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_classes_OpaqueMemberFunctionPointer_HPP
 
 #include <Z/classes/NaT.hpp>
+#include <Z/macros/math.h>
+#include <Z/traits/type.hpp>
+
+namespace Zeta {namespace ZetaDetail {namespace OpaqueMemberFunctionPointer {
+
+	//----------------------------------------------------------------.
+	// The size of a member function pointer can depend on the class. |
+	// For example, MSVC uses different representations for single,	  |
+	// multiple and virtual inheritance.				  |
+	//================================================================'
+
+	struct Base0 {virtual void function() {}};
+	struct Base1 {virtual void function() {}};
+	struct MultipleInheritance : Base0, Base1 {};
+	struct VirtualInheritance : virtual Base0 {};
+
+	enum {maximum_size = Z_MAXIMUM(
+		sizeof(void (NaT::*)()),
+		Z_MAXIMUM(
+			sizeof(void (MultipleInheritance::*)()),
+			sizeof(void (VirtualInheritance ::*)())))
+	};
+
+	enum {minimum_size = Z_MINIMUM(
+		sizeof(void (NaT::*)()),
+		Z_MINIMUM(
+			sizeof(void (MultipleInheritance::*)()),
+			sizeof(void (VirtualInheritance ::*)())))
+	};
+}}}
 
 namespace Zeta {struct OpaqueMemberFunctionPointer {
-	void (NaT::* value)();
+	enum {	maximum_size = ZetaDetail::OpaqueMemberFunctionPointer::maximum_size,
+		minimum_size = ZetaDetail::OpaqueMemberFunctionPointer::minimum_size
+	};
+
+	zchar value[maximum_size];
 
 
-	template <class m>
-	Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
-	: value(reinterpret_cast<void (NaT::*)()>(pointer)) {}
+#	if Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
+		template <class m, class = typename TypeIf<
+			sizeof(m) <= maximum_size &&
+			(sizeof(m) == maximum_size || minimum_size == maximum_size)
+		>::type>
+		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
+			{
+			typedef typename Type<m>::to_opaque opaque_type;
+
+			*reinterpret_cast<opaque_type *>(value) =
+				*reinterpret_cast<const opaque_type *>(&pointer);
+			}
+
+
+		template <class m, class = typename TypeIf<
+			sizeof(m) < maximum_size && minimum_size != maximum_size
+		>::type, bool = true> // Dummy parameter needed to avoid template collision.
+		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
+			{
+			typedef typename Type<m>::to_opaque opaque_type;
+
+			*reinterpret_cast<opaque_type *>(value) =
+				*reinterpret_cast<const opaque_type *>(&pointer);
+
+			for (USize i = sizeof(m); i < sizeof(value); ++i)
+				value[i] = 0;
+			}
+
+
+#	else
+		template <class m>
+		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
+			{
+			typedef typename Type<m>::to_opaque opaque_type;
+
+			*reinterpret_cast<opaque_type *>(value) =
+				*reinterpret_cast<const opaque_type *>(&pointer);
+
+			for (USize i = sizeof(m); i < sizeof(value); ++i)
+				value[i] = 0;
+			}
+#	endif
 
 
 	template <class m>
 	Z_INLINE operator m() const Z_NOTHROW
-		{return reinterpret_cast<m>(value);}
+		{
+		typedef typename Type<m>::to_wrap wrap_type;
+		return reinterpret_cast<const wrap_type *>(value)->value;
+		}
 
 
 };}

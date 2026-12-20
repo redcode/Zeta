@@ -152,67 +152,113 @@ endif()
 if(${PROJECT_NAME}_WITH_TESTS)
 	include(CTest)
 
-	file(GLOB _test_sources
+	file(	GLOB _test_sources
 		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.c"
 		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.cpp")
 
 	foreach(_test_source IN LISTS _test_sources)
 		if(_test_source MATCHES "\\.cpp$")
 			set(_test_language CXX)
-			set(_test_standard 98)
 		elseif(_test_source MATCHES "\\.c$")
 			set(_test_language C)
-			set(_test_standard 89)
 		else()
 			continue()
 		endif()
 
+		get_filename_component(_test_filename "${_test_source}" NAME)
+
 		file(STRINGS "${_test_source}" _test_header LIMIT_COUNT 1)
-		string(REGEX REPLACE "^/\\*[ \t]*Zeta[ \t]*-[ \t]*" "" _test_title "${_test_header}")
+		string(REPLACE "\\;" ";" _test_title "${_test_header}")
+		string(REGEX REPLACE "^/\\*[ \t]*Zeta[ \t]*-[ \t]*" "" _test_title "${_test_title}")
 		string(REGEX REPLACE "[ \t]*\\*/[ \t]*$" "" _test_title "${_test_title}")
-		string(REGEX REPLACE "[ \t]*\\((C\\+\\+[0-9]+|C[0-9]+)\\)[ \t]*$" "" _test_title "${_test_title}")
+
+		string(	REGEX REPLACE
+			"[ \t]*\\([ \t]*((C\\+\\+|C)[0-9]+[ \t]*;?[ \t]*)+\\)[ \t]*$"
+			"" _test_title "${_test_title}")
+
 		string(REGEX MATCHALL "\\([^()]*\\)" _test_parentheses "${_test_header}")
+
+		set(_test_standards)
 
 		if(_test_parentheses)
 			list(GET _test_parentheses -1 _test_parenthesis)
-			string(REGEX MATCH "[0-9]+" _standard "${_test_parenthesis}")
 
-			if(_standard)
-				set(_test_standard "${_standard}")
+			string(	REGEX MATCHALL
+				"(C\\+\\+[0-9]+|C[0-9]+)"
+				_test_standards "${_test_parenthesis}")
+		endif()
+
+		if(NOT _test_standards)
+			if(_test_language STREQUAL "CXX")
+				set(_test_standards "C++98")
+			else()
+				set(_test_standards "C89")
 			endif()
 		endif()
 
-		get_filename_component(_test_filename "${_test_source}" NAME)
-		set(_test_target "${_test_filename}")
+		list(LENGTH _test_standards _test_standard_count)
 
-		if(_test_language STREQUAL "C" AND _test_standard EQUAL 89)
-			set(_test_standard 90)
-		endif()
+		foreach(_test_standard_token IN LISTS _test_standards)
+			string(REGEX MATCH "[0-9]+" _test_standard "${_test_standard_token}")
 
-		add_executable(${_test_target} "${_test_source}")
+			if(_test_language STREQUAL "C" AND _test_standard STREQUAL "89")
+				set(_test_cmake_standard 90)
+			elseif(_test_language STREQUAL "CXX" AND _test_standard STREQUAL "03")
+				set(_test_cmake_standard 98)
+			else()
+				set(_test_cmake_standard "${_test_standard}")
+			endif()
 
-		set_target_properties(${_test_target} PROPERTIES
-			${_test_language}_STANDARD ${_test_standard}
-			${_test_language}_STANDARD_REQUIRED YES
-			${_test_language}_EXTENSIONS NO)
+			if(_test_standard_count GREATER 1)
+				string(REPLACE "C++" "CXX" _test_standard_suffix "${_test_standard_token}")
+				set(_test_target "${_test_filename}-${_test_standard_suffix}")
+			else()
+				set(_test_target "${_test_filename}")
+			endif()
 
-		target_link_libraries(${_test_target} PRIVATE ${PROJECT_NAME})
+			add_executable(${_test_target} "${_test_source}")
 
-		if(NOT _test_title)
-			set(_test_title "${_test_target}")
-		endif()
+			set_target_properties(${_test_target} PROPERTIES
+				${_test_language}_STANDARD ${_test_cmake_standard}
+				${_test_language}_STANDARD_REQUIRED YES
+				${_test_language}_EXTENSIONS NO)
 
-		add_test(
-			NAME "${_test_title}"
-			COMMAND ${_test_target}
-			WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+			if(	_test_language STREQUAL "CXX"				 AND
+				_test_standard STREQUAL "03"				 AND
+				CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND
+				NOT CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC"
+			)
+				target_compile_options(${_test_target} PRIVATE "-std=c++03")
+			endif()
+
+			target_link_libraries(${_test_target} PRIVATE ${PROJECT_NAME})
+
+			if(NOT _test_title)
+				set(_test_run_name "${_test_target}")
+			elseif(_test_standard_count GREATER 1)
+				set(_test_run_name "${_test_title} (${_test_standard_token})")
+			else()
+				set(_test_run_name "${_test_title}")
+			endif()
+
+			add_test(
+				NAME "${_test_run_name}"
+				COMMAND ${_test_target}
+				WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+		endforeach()
+
+		unset(_test_cmake_standard )
+		unset(_test_standards	   )
+		unset(_test_standard	   )
+		unset(_test_standard_token )
+		unset(_test_standard_suffix)
+		unset(_test_standard_count )
+		unset(_test_run_name	   )
 	endforeach()
 
 	unset(_test_source     )
 	unset(_test_sources    )
 	unset(_test_language   )
-	unset(_test_standard   )
-	unset(_standard	       )
 	unset(_test_header     )
 	unset(_test_title      )
 	unset(_test_parentheses)
