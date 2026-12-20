@@ -2184,13 +2184,83 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 
 	// MARK: - Mixins: Kind
 
+#	if Z_LANGUAGE_INCLUDES(OBJECTIVE_CPP) && defined(__has_feature)
+#		if __has_feature(objc_arc)
+#			define Z_z_TYPE_OBJECTIVE_C_ARC 1
+#		endif
+#	endif
+
+	template <class c> struct NeedsStrongObjectOwnership {
+		enum {value =
+#			ifdef Z_z_TYPE_OBJECTIVE_C_ARC
+				c::is_objective_c_object_pointer && !c::is_objective_c_class_pointer
+
+#				if	Z_COMPILER_HAS_TRAIT(TYPE_IS_CONSTRUCTIBLE) && \
+					Z_HAS_MEMBER(Type, is_objective_c_instance_pointer)
+
+					//------------------------------------------------------------.
+					// Non-Objective-C types such as `SEL`, `_Complex` or vectors |
+					// fall back to ObjectiveCInstance; real object pointers can  |
+					// be constructed as `id`.                                    |
+					//============================================================'
+					&& Z_COMPILER_TRAIT(TYPE_IS_CONSTRUCTIBLE)(id, typename c::type)
+
+					//------------------------------------------------------.
+					// `Class<P>` falls back to `ObjectiveCInstance` and is |
+					// constructible from `Class`, but, like `Class`, its	|
+					//  default ownership is `__unsafe_unretained`.		|
+					//======================================================'
+					&& !(	c::is_objective_c_instance_pointer &&
+						Z_COMPILER_TRAIT(TYPE_IS_CONSTRUCTIBLE)(Class, typename c::type))
+#				endif
+#			else
+				false
+#			endif
+		};
+	};
+
+	template <class c, bool = NeedsStrongObjectOwnership<c>::value>
+	struct MaybeStrongPointer {
+		typedef typename c::type* type;
+	};
+
+	template <class c, bool = NeedsStrongObjectOwnership<c>::value>
+	struct MaybeStrongLValueReference {
+		typedef typename c::type& type;
+	};
+
+#	if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
+		template <class c, bool = NeedsStrongObjectOwnership<c>::value>
+		struct MaybeStrongRValueReference {
+			typedef typename c::type&& type;
+		};
+#	endif
+
+#	ifdef Z_z_TYPE_OBJECTIVE_C_ARC
+		template <class c> struct MaybeStrongPointer<c, true> {
+			typedef typename c::type __strong* type;
+		};
+
+		template <class c> struct MaybeStrongLValueReference<c, true> {
+			typedef typename c::type __strong& type;
+		};
+
+#		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
+			template <class c> struct MaybeStrongRValueReference<c, true> {
+				typedef typename c::type __strong&& type;
+			};
+#		endif
+#	endif
+
+#	undef Z_z_TYPE_OBJECTIVE_C_ARC
+
 	template <class c> struct StaticallyAllocatable : c {
 		enum {can_form_reference = true};
 
-		typedef typename c::type& add_lvalue_reference;
+		typedef typename MaybeStrongLValueReference<c>::type add_lvalue_reference;
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
-			typedef typename c::type&& add_rvalue_reference;
+			typedef typename MaybeStrongRValueReference<c>::type add_rvalue_reference;
 #		endif
 
 		typedef Z_PACKED_STRUCTURE_BEGIN {
@@ -2306,12 +2376,12 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 			can_form_pointer	= true
 		};
 
-		typedef typename c::type*	  add_pointer;
-		typedef typename c::pointee_type  remove_indirection;
-		typedef typename c::type	  remove_member_pointer;
-		typedef typename c::pointee_type  remove_pointer;
-		typedef typename c::type	  remove_reference;
-		typedef typename c::pointee_type* to_pointer;
+		typedef typename MaybeStrongPointer<c>::type add_pointer;
+		typedef typename c::pointee_type	     remove_indirection;
+		typedef typename c::type		     remove_member_pointer;
+		typedef typename c::pointee_type	     remove_pointer;
+		typedef typename c::type		     remove_reference;
+		typedef typename c::pointee_type*	     to_pointer;
 	};
 
 	template <class c> struct Kind<Pointer, c> : Kind<VoidPointer, c> {
