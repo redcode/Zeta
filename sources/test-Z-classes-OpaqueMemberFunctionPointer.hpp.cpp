@@ -174,20 +174,20 @@ static void check_roundtrip(m pointer)
 template <class m>
 static void check_bytes_and_zero_padding(m pointer)
 	{
-	typedef typename Type<m>::to_opaque opaque_type;
+	typedef typename Type<m>::to_opaque Opaque;
 	OpaqueMemberFunctionPointer opaque(pointer);
-	const opaque_type &source = reinterpret_cast<const opaque_type &>(pointer);
+	const Opaque &source = reinterpret_cast<const Opaque &>(pointer);
 
-	for (USize i = 0; i < sizeof(m); ++i)
+	for (USize i = 0; i < sizeof(m); i++)
 		CHECK(opaque.value[i] == source.data[i]);
 
-	for (USize i = sizeof(m); i < (USize)OpaqueMemberFunctionPointer::maximum_size; ++i)
+	for (USize i = sizeof(m); i < (USize)OpaqueMemberFunctionPointer::maximum_size; i++)
 		CHECK(opaque.value[i] == 0);
 
 	m result = opaque;
-	const opaque_type &result_bytes = reinterpret_cast<const opaque_type &>(result);
+	const Opaque &result_bytes = reinterpret_cast<const Opaque &>(result);
 
-	for (USize i = 0; i < sizeof(m); ++i)
+	for (USize i = 0; i < sizeof(m); i++)
 		CHECK(result_bytes.data[i] == source.data[i]);
 	}
 
@@ -198,10 +198,8 @@ static void test_layout()
 	{
 	CHECK(OpaqueMemberFunctionPointer::maximum_size > 0);
 	CHECK(OpaqueMemberFunctionPointer::minimum_size > 0);
-	CHECK((USize)OpaqueMemberFunctionPointer::minimum_size <=
-		(USize)OpaqueMemberFunctionPointer::maximum_size);
-	CHECK(sizeof(OpaqueMemberFunctionPointer) ==
-		(USize)OpaqueMemberFunctionPointer::maximum_size);
+	CHECK((USize)OpaqueMemberFunctionPointer::minimum_size <= (USize)OpaqueMemberFunctionPointer::maximum_size);
+	CHECK(sizeof(OpaqueMemberFunctionPointer) == (USize)OpaqueMemberFunctionPointer::maximum_size);
 	CHECK((USize)OpaqueMemberFunctionPointer::maximum_size >= sizeof(void (Simple::*)()));
 	CHECK((USize)OpaqueMemberFunctionPointer::maximum_size >= sizeof(void (VirtualSimple::*)()));
 	CHECK((USize)OpaqueMemberFunctionPointer::maximum_size >= sizeof(void (Multiple::*)()));
@@ -309,7 +307,7 @@ static void test_null_and_zero_padding()
 	CHECK(result == 0);
 	CHECK(result == null_simple);
 
-	for (USize i = 0; i < (USize)OpaqueMemberFunctionPointer::maximum_size; ++i)
+	for (USize i = 0; i < (USize)OpaqueMemberFunctionPointer::maximum_size; i++)
 		CHECK(opaque.value[i] == 0);
 
 	check_bytes_and_zero_padding(null_simple);
@@ -477,7 +475,6 @@ int main()
 	test_virtual_inheritance();
 	test_virtual_base_diamond();
 	test_virtual_dispatch();
-
 	return tests_summary();
 	}
 

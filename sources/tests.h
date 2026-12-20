@@ -6,8 +6,8 @@
 Copyright (C) 2006-2026 Manuel Sainz de Baranda y Goñi.
 Released under the terms of the GNU Lesser General Public License v3. */
 
-#ifndef Z_tests_tests_H
-#define Z_tests_tests_H
+#ifndef Z_tests_H_
+#define Z_tests_H_
 
 #include <cstdio>
 
@@ -22,7 +22,7 @@ static int tests_failures = 0;
 			++tests_failures;			 \
 			std::printf(				 \
 				"FAIL %s:%d: %s\n",		 \
-				__FILE__, __LINE__, #condition);	 \
+				__FILE__, __LINE__, #condition); \
 			}					 \
 		}						 \
 	while (false)
@@ -33,6 +33,5 @@ static int tests_summary()
 	return tests_failures == 0 ? 0 : 1;
 	}
 
-#endif /* Z_tests_tests_H */
 
-// tests.h EOF
+#endif /* Z_tests_H_ */
