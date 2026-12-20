@@ -50,9 +50,15 @@ namespace Zeta {struct OpaqueMemberFunctionPointer {
 
 
 #	if Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
+		//------------------------------------------------------------------.
+		// MSVC fails to parse relational operators in the default template |
+		// argument unless the condition is parenthesized (C2187). Keep the |
+		// condition expressions enclosed in parentheses.		    |
+		//=================================================================='
+
 		template <class m, class = typename TypeIf<
-			sizeof(m) <= maximum_size &&
-			(sizeof(m) == maximum_size || minimum_size == maximum_size)
+			(sizeof(m) <= maximum_size &&
+			 (sizeof(m) == maximum_size || minimum_size == maximum_size))
 		>::type>
 		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
 			{
@@ -64,7 +70,7 @@ namespace Zeta {struct OpaqueMemberFunctionPointer {
 
 
 		template <class m, class = typename TypeIf<
-			sizeof(m) < maximum_size && minimum_size != maximum_size
+			(sizeof(m) < maximum_size && minimum_size != maximum_size)
 		>::type, bool = true> // Dummy parameter needed to avoid template collision.
 		Z_INLINE OpaqueMemberFunctionPointer(m pointer) Z_NOTHROW
 			{
