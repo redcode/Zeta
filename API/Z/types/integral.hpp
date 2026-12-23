@@ -173,19 +173,37 @@ namespace Zeta {
 	typedef zbool Bool;
 
 #	if Z_DIALECT_HAS_TYPE(CPP98, WCHAR_T)
-		typedef wchar_t WChar;
+		typedef wchar_t			 WChar;
+#		define Z_WCHAR			 L
+#		define Z_WCHAR_FUNDAMENTAL	 Z_FUNDAMENTAL_WCHAR
+/*#		define Z_WCHAR_FIXED_FUNDAMENTAL*/
 #	endif
 
 #	if Z_DIALECT_HAS_TYPE(CPP20, CHAR8_T)
-		typedef char8_t Char8;
+		typedef char8_t			 Char8;
+#		define Z_CHAR8			 u8
+#		define Z_CHAR8_FUNDAMENTAL	 Z_FUNDAMENTAL_CHAR8
+#		define Z_CHAR8_FIXED_FUNDAMENTAL Z_UCHAR_FIXED_FUNDAMENTAL
+#		define Z_CHAR8_WIDTH		 Z_UCHAR_WIDTH
+#		define Z_CHAR8_MAXIMUM		 Z_UCHAR_MAXIMUM
 #	endif
 
 #	if Z_DIALECT_HAS_TYPE(CPP11, CHAR16_T)
-		typedef char16_t Char16;
+		typedef char16_t		  Char16;
+#		define Z_CHAR16			  u
+#		define Z_CHAR16_FUNDAMENTAL	  Z_FUNDAMENTAL_CHAR16
+#		define Z_CHAR16_FIXED_FUNDAMENTAL Z_UINT_LEAST16_FIXED_FUNDAMENTAL
+#		define Z_CHAR16_WIDTH		  Z_UINT_LEAST16_WIDTH
+#		define Z_CHAR16_MAXIMUM		  Z_UINT_LEAST16_MAXIMUM
 #	endif
 
 #	if Z_DIALECT_HAS_TYPE(CPP11, CHAR32_T)
-		typedef char32_t Char32;
+		typedef char32_t		  Char32;
+#		define Z_CHAR32			  U
+#		define Z_CHAR32_FUNDAMENTAL	  Z_FUNDAMENTAL_CHAR32
+#		define Z_CHAR32_FIXED_FUNDAMENTAL Z_UINT_LEAST32_FIXED_FUNDAMENTAL
+#		define Z_CHAR32_WIDTH		  Z_UINT_LEAST32_WIDTH
+#		define Z_CHAR32_MAXIMUM		  Z_UINT_LEAST32_MAXIMUM
 #	endif
 
 	// MARK: - Object size integral types
