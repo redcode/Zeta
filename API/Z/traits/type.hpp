@@ -1267,23 +1267,23 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 #	endif
 
 #	if defined(Z_X87_DE80) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
-		Z_z_REAL(X87_DE80, x87_DE80, x87_de80)
+		Z_z_REAL(X87_DE80, x87DE80, x87_de80)
 #	endif
 
 #	if defined(Z_X87_DE96) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
-		Z_z_REAL(X87_DE96, x87_DE96, x87_de96)
+		Z_z_REAL(X87_DE96, x87DE96, x87_de96)
 #	endif
 
 #	if defined(Z_X87_DE128) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
-		Z_z_REAL(X87_DE128, x87_DE128, x87_de128)
+		Z_z_REAL(X87_DE128, x87DE128, x87_de128)
 #	endif
 
 #	if defined(Z_IBM_ED) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
-		Z_z_REAL(IBM_ED, IBM_ED, ibm_ed)
+		Z_z_REAL(IBM_ED, IBMED, ibm_ed)
 #	endif
 
 #	if defined(Z_BFLOAT16) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
-		Z_z_REAL(BFLOAT16, bfloat16, bfloat16)
+		Z_z_REAL(BFLOAT16, BFloat16, bfloat16)
 #	endif
 
 #	undef Z_z_REAL
@@ -2762,23 +2762,23 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 #	endif
 
 #	if defined(Z_X87_DE80) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
-		template <Bool e> struct Case<e, x87_DE80> : Mixins::Unqualified<Abstract::x87_DE80> {};
+		template <Bool e> struct Case<e, x87DE80> : Mixins::Unqualified<Abstract::x87DE80> {};
 #	endif
 
 #	if defined(Z_X87_DE96) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
-		template <Bool e> struct Case<e, x87_DE96> : Mixins::Unqualified<Abstract::x87_DE96> {};
+		template <Bool e> struct Case<e, x87DE96> : Mixins::Unqualified<Abstract::x87DE96> {};
 #	endif
 
 #	if defined(Z_X87_DE128) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
-		template <Bool e> struct Case<e, x87_DE128> : Mixins::Unqualified<Abstract::x87_DE128> {};
+		template <Bool e> struct Case<e, x87DE128> : Mixins::Unqualified<Abstract::x87DE128> {};
 #	endif
 
 #	if defined(Z_IBM_ED) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
-		template <Bool e> struct Case<e, IBM_ED> : Mixins::Unqualified<Abstract::IBM_ED> {};
+		template <Bool e> struct Case<e, IBMED> : Mixins::Unqualified<Abstract::IBMED> {};
 #	endif
 
 #	if defined(Z_BFLOAT16) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
-		template <Bool e> struct Case<e, bfloat16> : Mixins::Unqualified<Abstract::bfloat16> {};
+		template <Bool e> struct Case<e, BFloat16> : Mixins::Unqualified<Abstract::BFloat16> {};
 #	endif
 
 	// MARK: - Specializations: Array types

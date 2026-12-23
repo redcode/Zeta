@@ -44,23 +44,23 @@ namespace Zeta {
 #	endif
 
 #	ifdef Z_X87_DE80
-		typedef zx87_de80 x87_DE80;
+		typedef zx87_de80 x87DE80;
 #	endif
 
 #	ifdef Z_X87_DE96
-		typedef zx87_de96 x87_DE96;
+		typedef zx87_de96 x87DE96;
 #	endif
 
 #	ifdef Z_X87_DE128
-		typedef zx87_de128 x87_DE128;
+		typedef zx87_de128 x87DE128;
 #	endif
 
 #	ifdef Z_IBM_ED
-		typedef zibm_ed IBM_ED;
+		typedef zibm_ed IBMED;
 #	endif
 
 #	ifdef Z_BFLOAT16
-		typedef zbfloat16 bfloat16;
+		typedef zbfloat16 BFloat16;
 #	endif
 
 	// MARK: - Standard real types

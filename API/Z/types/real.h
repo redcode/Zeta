@@ -25,6 +25,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	include <Z/formats/floating-point/IEEE_754.h>
 
 #	if Z_FLOATING_POINT_HAS_TYPE(BFP16)
+		typedef Z_FLOATING_POINT_TYPE(BFP16) zbfp16;
 #		define Z_BFP16			     Z_FLOATING_POINT_LITERAL	 (BFP16)
 #		define Z_BFP16_FUNDAMENTAL	     Z_FLOATING_POINT_FUNDAMENTAL(BFP16)
 #		define Z_BFP16_FIXED_FUNDAMENTAL     Z_FUNDAMENTAL_BFP16
@@ -42,10 +43,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #		define Z_BFP16_MAXIMUM		     Z_BFP16(Z_IEEE_754_BINARY16_MAXIMUM)
 #		define Z_BFP16_MINIMUM		     Z_BFP16(Z_IEEE_754_BINARY16_MINIMUM)
 #		define Z_BFP16_DENORMAL_MINIMUM	     Z_BFP16(Z_IEEE_754_BINARY16_DENORMAL_MINIMUM)
-		typedef Z_FLOATING_POINT_TYPE(BFP16) zbfp16;
 #	endif
 
 #	if Z_FLOATING_POINT_HAS_TYPE(BFP32)
+		typedef Z_FLOATING_POINT_TYPE(BFP32) zbfp32;
 #		define Z_BFP32			     Z_FLOATING_POINT_LITERAL	 (BFP32)
 #		define Z_BFP32_FUNDAMENTAL	     Z_FLOATING_POINT_FUNDAMENTAL(BFP32)
 #		define Z_BFP32_FIXED_FUNDAMENTAL     Z_FUNDAMENTAL_BFP32
@@ -63,10 +64,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #		define Z_BFP32_MAXIMUM		     Z_BFP32(Z_IEEE_754_BINARY32_MAXIMUM)
 #		define Z_BFP32_MINIMUM		     Z_BFP32(Z_IEEE_754_BINARY32_MINIMUM)
 #		define Z_BFP32_DENORMAL_MINIMUM	     Z_BFP32(Z_IEEE_754_BINARY32_DENORMAL_MINIMUM)
-		typedef Z_FLOATING_POINT_TYPE(BFP32) zbfp32;
 #	endif
 
 #	if Z_FLOATING_POINT_HAS_TYPE(BFP64)
+		typedef Z_FLOATING_POINT_TYPE(BFP64) zbfp64;
 #		define Z_BFP64			     Z_FLOATING_POINT_LITERAL	 (BFP64)
 #		define Z_BFP64_FUNDAMENTAL	     Z_FLOATING_POINT_FUNDAMENTAL(BFP64)
 #		define Z_BFP64_FIXED_FUNDAMENTAL     Z_FUNDAMENTAL_BFP64
@@ -84,7 +85,6 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #		define Z_BFP64_MAXIMUM		     Z_BFP64(Z_IEEE_754_BINARY64_MAXIMUM)
 #		define Z_BFP64_MINIMUM		     Z_BFP64(Z_IEEE_754_BINARY64_MINIMUM)
 #		define Z_BFP64_DENORMAL_MINIMUM	     Z_BFP64(Z_IEEE_754_BINARY64_DENORMAL_MINIMUM)
-		typedef Z_FLOATING_POINT_TYPE(BFP64) zbfp64;
 #	endif
 
 #	if Z_FLOATING_POINT_HAS_TYPE(BFP128)
@@ -373,7 +373,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_LDOUBLE_DENORMAL_MINIMUM    Z_REAL_T_DENORMAL_MINIMUM	       (LDOUBLE)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT16)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT16)
 	typedef _Float16		     zfloat16;
 #	define Z_FLOAT16		     Z_SUFFIX_F16
 #	define Z_FLOAT16_FUNDAMENTAL	     Z_FUNDAMENTAL_FLOAT16
@@ -394,7 +394,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT16_DENORMAL_MINIMUM    Z_FLOAT16(Z_IEEE_754_BINARY16_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT32)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT32)
 	typedef _Float32		     zfloat32;
 #	define Z_FLOAT32		     Z_SUFFIX_F32
 #	define Z_FLOAT32_FUNDAMENTAL	     Z_FUNDAMENTAL_FLOAT32
@@ -415,7 +415,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT32_DENORMAL_MINIMUM    Z_FLOAT32(Z_IEEE_754_BINARY32_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT64)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT64)
 	typedef _Float64		     zfloat64;
 #	define Z_FLOAT64		     Z_SUFFIX_F64
 #	define Z_FLOAT64_FUNDAMENTAL	     Z_FUNDAMENTAL_FLOAT64
@@ -436,7 +436,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT64_DENORMAL_MINIMUM    Z_FLOAT64(Z_IEEE_754_BINARY64_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT128)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT128)
 	typedef _Float128		      zfloat128;
 #	define Z_FLOAT128		      Z_SUFFIX_F128
 #	define Z_FLOAT128_FUNDAMENTAL	      Z_FUNDAMENTAL_FLOAT128
@@ -457,7 +457,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT128_DENORMAL_MINIMUM    Z_FLOAT128(Z_IEEE_754_BINARY128_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT32X)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT32X)
 	typedef _Float32x		      zfloat32x;
 #	define Z_FLOAT32X		      Z_SUFFIX_F32x
 #	define Z_FLOAT32X_FUNDAMENTAL	      Z_FUNDAMENTAL_FLOAT32X
@@ -478,7 +478,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT32X_DENORMAL_MINIMUM    Z_REAL_T_DENORMAL_MINIMUM		(FLOAT32X)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT64X)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT64X)
 	typedef _Float64x		      zfloat64x;
 #	define Z_FLOAT64X		      Z_SUFFIX_F64x
 #	define Z_FLOAT64X_FUNDAMENTAL	      Z_FUNDAMENTAL_FLOAT64X
@@ -499,7 +499,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT32X_DENORMAL_MINIMUM    Z_REAL_T_DENORMAL_MINIMUM		(FLOAT64X)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, FLOAT128X)
+#if Z_DIALECT_HAS_TYPE(C23, FLOAT128X)
 	typedef _Float128x		       zfloat128x;
 #	define Z_FLOAT128X		       Z_SUFFIX_F128x
 #	define Z_FLOAT128X_FUNDAMENTAL	       Z_FUNDAMENTAL_FLOAT128X
@@ -520,7 +520,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_FLOAT128X_DENORMAL_MINIMUM    Z_REAL_T_DENORMAL_MINIMUM	 (FLOAT128X)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, DECIMAL32)
+#if Z_DIALECT_HAS_TYPE(C23, DECIMAL32)
 	typedef _Decimal32		       zdecimal32;
 #	define Z_DECIMAL32		       Z_SUFFIX_D32
 #	define Z_DECIMAL32_FUNDAMENTAL	       Z_FUNDAMENTAL_DECIMAL32
@@ -541,7 +541,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_DECIMAL32_DENORMAL_MINIMUM    Z_DECIMAL32(Z_IEEE_754_DECIMAL32_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, DECIMAL64)
+#if Z_DIALECT_HAS_TYPE(C23, DECIMAL64)
 	typedef _Decimal64		       zdecimal64;
 #	define Z_DECIMAL64		       Z_SUFFIX_D64
 #	define Z_DECIMAL64_FUNDAMENTAL	       Z_FUNDAMENTAL_DECIMAL64
@@ -562,7 +562,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_DECIMAL64_DENORMAL_MINIMUM    Z_DECIMAL64(Z_IEEE_754_DECIMAL64_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, DECIMAL128)
+#if Z_DIALECT_HAS_TYPE(C23, DECIMAL128)
 	typedef _Decimal128			zdecimal128;
 #	define Z_DECIMAL128			Z_SUFFIX_D128
 #	define Z_DECIMAL128_FUNDAMENTAL		Z_FUNDAMENTAL_DECIMAL128
@@ -583,7 +583,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_DECIMAL128_DENORMAL_MINIMUM	Z_DECIMAL128(Z_IEEE_754_DECIMAL128_DENORMAL_MINIMUM)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, DECIMAL64X)
+#if Z_DIALECT_HAS_TYPE(C23, DECIMAL64X)
 	typedef _Decimal64x			zdecimal64x;
 #	define Z_DECIMAL64X			Z_SUFFIX_D64x
 #	define Z_DECIMAL64X_FUNDAMENTAL		Z_FUNDAMENTAL_DECIMAL64X
@@ -604,7 +604,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_DECIMAL64X_DENORMAL_MINIMUM	Z_REAL_T_DENORMAL_MINIMUM	  (DECIMAL64X)
 #endif
 
-#if Z_DIALECT_HAS_TYPE(C, DECIMAL128X)
+#if Z_DIALECT_HAS_TYPE(C23, DECIMAL128X)
 	typedef _Decimal128x			 zdecimal128x;
 #	define Z_DECIMAL128X			 Z_SUFFIX_D128x
 #	define Z_DECIMAL128X_FUNDAMENTAL	 Z_FUNDAMENTAL_DECIMAL128X
