@@ -39,7 +39,7 @@ namespace Zeta {
 		typedef zuint_imaginary UIntImaginary;
 #	endif
 
-#	ifdef Z_IMAGINARY_HAS_TYPE(SINT)
+#	ifdef Z_SINT_IMAGINARY
 		typedef zsint_imaginary SIntImaginary;
 #	endif
 

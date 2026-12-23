@@ -39,7 +39,7 @@ namespace Zeta {
 		typedef zuint_complex UIntComplex;
 #	endif
 
-#	ifdef Z_COMPLEX_HAS_TYPE(SINT)
+#	ifdef Z_SINT_COMPLEX
 		typedef zsint_complex SIntComplex;
 #	endif
 

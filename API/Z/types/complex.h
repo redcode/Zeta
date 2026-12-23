@@ -11,6 +11,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 #include <Z/inspection/complex.h>
 #include <Z/inspection/data_model.h>
+#include <Z/inspection/floating-point.h>
 #include <Z/inspection/language.h>
 #include <Z/macros/language.h>
 
