@@ -124,12 +124,6 @@ namespace Zeta {
 #	ifdef Z_DECIMAL128X
 		typedef zdecimal128x Decimal128x;
 #	endif
-
-	// MARK: - Default real type
-
-#	ifdef Z_REAL
-		typedef zreal Real;
-#	endif
 }
 
 #endif // Z_types_real_HPP
