@@ -98,6 +98,17 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_THREAD_LOCAL _Thread_local
 #endif
 
+/* MARK: - Type modifiers */
+
+#if Z_DIALECT_HAS_TYPE_MODIFIER(C99, COMPLEX)
+#	define Z_COMPLEX _Complex
+
+#endif
+
+#if Z_DIALECT_HAS_TYPE_MODIFIER(C99, IMAGINARY)
+#	define Z_IMAGINARY _Imaginary
+#endif
+
 /* MARK: - Informative macros */
 
 #define Z_OUT
