@@ -9,6 +9,18 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #ifndef Z_macros_T_H
 #define Z_macros_T_H
 
+#define Z_PREPEND_TYPE(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_TYPE_, FUNDAMENTAL)
+#define Z_PREPEND_Type(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_Type_, FUNDAMENTAL)
+#define Z_PREPEND_type(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_type_, FUNDAMENTAL)
+#define Z_APPEND_TYPE( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_TYPE_,  FUNDAMENTAL)
+#define Z_APPEND_Type( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_Type_,  FUNDAMENTAL)
+#define Z_APPEND_type( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_type_,  FUNDAMENTAL)
+#define Z_INSERT_TYPE( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_TYPE_,  FUNDAMENTAL)
+#define Z_INSERT_Type( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_Type_,  FUNDAMENTAL)
+#define Z_INSERT_type( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_type_,  FUNDAMENTAL)
+
+#define Z_INSERT_NUMBER_FORMAT(NUMBER_FORMAT) Z_JOIN_2(Z_z_INSERT_NUMBER_FORMAT_, NUMBER_FORMAT)
+
 /* MARK: - Type name tokens: Standard C/C++ fundamental types */
 
 #define Z_z_APPEND_TYPE_1(lht)	     lht##CHAR
@@ -221,7 +233,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_z_INSERT_Type_31(lht, rht) lht##Decimal128x##rht
 #define Z_z_INSERT_type_31(lht, rht) lht##decimal128x##rht
 
-/* MARK: - Type name tokens: Fixed width integral types */
+/* MARK: - Type name tokens: Fixed-width integral types */
 
 #define Z_z_APPEND_TYPE_100(lht)      lht##UINT8
 #define Z_z_APPEND_Type_100(lht)      lht##UInt8
@@ -349,103 +361,93 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_z_INSERT_Type_117(lht, rht) lht##SInt128##rht
 #define Z_z_INSERT_type_117(lht, rht) lht##sint128##rht
 
-/* MARK: - Type name tokens: Fixed format real types */
+/* MARK: - Type name tokens: Fixed-format real types */
 
-#define Z_z_APPEND_TYPE_150(lht)      lht##BFP16
-#define Z_z_APPEND_Type_150(lht)      lht##BFP16
-#define Z_z_APPEND_type_150(lht)      lht##bfp16
-#define Z_z_INSERT_TYPE_150(lht, rht) lht##BFP16##rht
-#define Z_z_INSERT_Type_150(lht, rht) lht##BFP16##rht
-#define Z_z_INSERT_type_150(lht, rht) lht##bfp16##rht
+#define Z_z_APPEND_TYPE_200(lht)      lht##BFP16
+#define Z_z_APPEND_Type_200(lht)      lht##BFP16
+#define Z_z_APPEND_type_200(lht)      lht##bfp16
+#define Z_z_INSERT_TYPE_200(lht, rht) lht##BFP16##rht
+#define Z_z_INSERT_Type_200(lht, rht) lht##BFP16##rht
+#define Z_z_INSERT_type_200(lht, rht) lht##bfp16##rht
 
-#define Z_z_APPEND_TYPE_151(lht)      lht##BFP32
-#define Z_z_APPEND_Type_151(lht)      lht##BFP32
-#define Z_z_APPEND_type_151(lht)      lht##bfp32
-#define Z_z_INSERT_TYPE_151(lht, rht) lht##BFP32##rht
-#define Z_z_INSERT_Type_151(lht, rht) lht##BFP32##rht
-#define Z_z_INSERT_type_151(lht, rht) lht##bfp32##rht
+#define Z_z_APPEND_TYPE_201(lht)      lht##BFP32
+#define Z_z_APPEND_Type_201(lht)      lht##BFP32
+#define Z_z_APPEND_type_201(lht)      lht##bfp32
+#define Z_z_INSERT_TYPE_201(lht, rht) lht##BFP32##rht
+#define Z_z_INSERT_Type_201(lht, rht) lht##BFP32##rht
+#define Z_z_INSERT_type_201(lht, rht) lht##bfp32##rht
 
-#define Z_z_APPEND_TYPE_152(lht)      lht##BFP64
-#define Z_z_APPEND_Type_152(lht)      lht##BFP64
-#define Z_z_APPEND_type_152(lht)      lht##bfp64
-#define Z_z_INSERT_TYPE_152(lht, rht) lht##BFP64##rht
-#define Z_z_INSERT_Type_152(lht, rht) lht##BFP64##rht
-#define Z_z_INSERT_type_152(lht, rht) lht##bfp64##rht
+#define Z_z_APPEND_TYPE_202(lht)      lht##BFP64
+#define Z_z_APPEND_Type_202(lht)      lht##BFP64
+#define Z_z_APPEND_type_202(lht)      lht##bfp64
+#define Z_z_INSERT_TYPE_202(lht, rht) lht##BFP64##rht
+#define Z_z_INSERT_Type_202(lht, rht) lht##BFP64##rht
+#define Z_z_INSERT_type_202(lht, rht) lht##bfp64##rht
 
-#define Z_z_APPEND_TYPE_153(lht)      lht##BFP128
-#define Z_z_APPEND_Type_153(lht)      lht##BFP128
-#define Z_z_APPEND_type_153(lht)      lht##bfp128
-#define Z_z_INSERT_TYPE_153(lht, rht) lht##BFP128##rht
-#define Z_z_INSERT_Type_153(lht, rht) lht##BFP128##rht
-#define Z_z_INSERT_type_153(lht, rht) lht##bfp128##rht
+#define Z_z_APPEND_TYPE_203(lht)      lht##BFP128
+#define Z_z_APPEND_Type_203(lht)      lht##BFP128
+#define Z_z_APPEND_type_203(lht)      lht##bfp128
+#define Z_z_INSERT_TYPE_203(lht, rht) lht##BFP128##rht
+#define Z_z_INSERT_Type_203(lht, rht) lht##BFP128##rht
+#define Z_z_INSERT_type_203(lht, rht) lht##bfp128##rht
 
-#define Z_z_APPEND_TYPE_154(lht)      lht##DFP32
-#define Z_z_APPEND_Type_154(lht)      lht##DFP32
-#define Z_z_APPEND_type_154(lht)      lht##dfp32
-#define Z_z_INSERT_TYPE_154(lht, rht) lht##DFP32##rht
-#define Z_z_INSERT_Type_154(lht, rht) lht##DFP32##rht
-#define Z_z_INSERT_type_154(lht, rht) lht##dfp32##rht
+#define Z_z_APPEND_TYPE_204(lht)      lht##DFP32
+#define Z_z_APPEND_Type_204(lht)      lht##DFP32
+#define Z_z_APPEND_type_204(lht)      lht##dfp32
+#define Z_z_INSERT_TYPE_204(lht, rht) lht##DFP32##rht
+#define Z_z_INSERT_Type_204(lht, rht) lht##DFP32##rht
+#define Z_z_INSERT_type_204(lht, rht) lht##dfp32##rht
 
-#define Z_z_APPEND_TYPE_155(lht)      lht##DFP64
-#define Z_z_APPEND_Type_155(lht)      lht##DFP64
-#define Z_z_APPEND_type_155(lht)      lht##dfp64
-#define Z_z_INSERT_TYPE_155(lht, rht) lht##DFP64##rht
-#define Z_z_INSERT_Type_155(lht, rht) lht##DFP64##rht
-#define Z_z_INSERT_type_155(lht, rht) lht##dfp64##rht
+#define Z_z_APPEND_TYPE_205(lht)      lht##DFP64
+#define Z_z_APPEND_Type_205(lht)      lht##DFP64
+#define Z_z_APPEND_type_205(lht)      lht##dfp64
+#define Z_z_INSERT_TYPE_205(lht, rht) lht##DFP64##rht
+#define Z_z_INSERT_Type_205(lht, rht) lht##DFP64##rht
+#define Z_z_INSERT_type_205(lht, rht) lht##dfp64##rht
 
-#define Z_z_APPEND_TYPE_156(lht)      lht##DFP128
-#define Z_z_APPEND_Type_156(lht)      lht##DFP128
-#define Z_z_APPEND_type_156(lht)      lht##dfp128
-#define Z_z_INSERT_TYPE_156(lht, rht) lht##DFP128##rht
-#define Z_z_INSERT_Type_156(lht, rht) lht##DFP128##rht
-#define Z_z_INSERT_type_156(lht, rht) lht##dfp128##rht
+#define Z_z_APPEND_TYPE_206(lht)      lht##DFP128
+#define Z_z_APPEND_Type_206(lht)      lht##DFP128
+#define Z_z_APPEND_type_206(lht)      lht##dfp128
+#define Z_z_INSERT_TYPE_206(lht, rht) lht##DFP128##rht
+#define Z_z_INSERT_Type_206(lht, rht) lht##DFP128##rht
+#define Z_z_INSERT_type_206(lht, rht) lht##dfp128##rht
 
-#define Z_z_APPEND_TYPE_157(lht)      lht##X87_DE80
-#define Z_z_APPEND_Type_157(lht)      lht##x87_DE80
-#define Z_z_APPEND_type_157(lht)      lht##x87_de80
-#define Z_z_INSERT_TYPE_157(lht, rht) lht##X87_DE80##rht
-#define Z_z_INSERT_Type_157(lht, rht) lht##x87_DE80##rht
-#define Z_z_INSERT_type_157(lht, rht) lht##x87_de80##rht
+#define Z_z_APPEND_TYPE_207(lht)      lht##X87_DE80
+#define Z_z_APPEND_Type_207(lht)      lht##x87DE80
+#define Z_z_APPEND_type_207(lht)      lht##x87_de80
+#define Z_z_INSERT_TYPE_207(lht, rht) lht##X87_DE80##rht
+#define Z_z_INSERT_Type_207(lht, rht) lht##x87DE80##rht
+#define Z_z_INSERT_type_207(lht, rht) lht##x87_de80##rht
 
-#define Z_z_APPEND_TYPE_158(lht)      lht##X87_DE96
-#define Z_z_APPEND_Type_158(lht)      lht##x87_DE96
-#define Z_z_APPEND_type_158(lht)      lht##x87_de96
-#define Z_z_INSERT_TYPE_158(lht, rht) lht##X87_DE96##rht
-#define Z_z_INSERT_Type_158(lht, rht) lht##x87_DE96##rht
-#define Z_z_INSERT_type_158(lht, rht) lht##x87_de96##rht
+#define Z_z_APPEND_TYPE_208(lht)      lht##X87_DE96
+#define Z_z_APPEND_Type_208(lht)      lht##x87DE96
+#define Z_z_APPEND_type_208(lht)      lht##x87_de96
+#define Z_z_INSERT_TYPE_208(lht, rht) lht##X87_DE96##rht
+#define Z_z_INSERT_Type_208(lht, rht) lht##x87DE96##rht
+#define Z_z_INSERT_type_208(lht, rht) lht##x87_de96##rht
 
-#define Z_z_APPEND_TYPE_159(lht)      lht##X87_DE128
-#define Z_z_APPEND_Type_159(lht)      lht##x87_DE128
-#define Z_z_APPEND_type_159(lht)      lht##x87_de128
-#define Z_z_INSERT_TYPE_159(lht, rht) lht##X87_DE128##rht
-#define Z_z_INSERT_Type_159(lht, rht) lht##x87_DE128##rht
-#define Z_z_INSERT_type_159(lht, rht) lht##x87_de128##rht
+#define Z_z_APPEND_TYPE_209(lht)      lht##X87_DE128
+#define Z_z_APPEND_Type_209(lht)      lht##x87DE128
+#define Z_z_APPEND_type_209(lht)      lht##x87_de128
+#define Z_z_INSERT_TYPE_209(lht, rht) lht##X87_DE128##rht
+#define Z_z_INSERT_Type_209(lht, rht) lht##x87DE128##rht
+#define Z_z_INSERT_type_209(lht, rht) lht##x87_de128##rht
 
-#define Z_z_APPEND_TYPE_160(lht)      lht##IBM_ED
-#define Z_z_APPEND_Type_160(lht)      lht##IBM_ED
-#define Z_z_APPEND_type_160(lht)      lht##ibm_ed
-#define Z_z_INSERT_TYPE_160(lht, rht) lht##IBM_ED##rht
-#define Z_z_INSERT_Type_160(lht, rht) lht##IBM_ED##rht
-#define Z_z_INSERT_type_160(lht, rht) lht##ibm_ed##rht
+#define Z_z_APPEND_TYPE_210(lht)      lht##IBM_ED
+#define Z_z_APPEND_Type_210(lht)      lht##IBMED
+#define Z_z_APPEND_type_210(lht)      lht##ibm_ed
+#define Z_z_INSERT_TYPE_210(lht, rht) lht##IBM_ED##rht
+#define Z_z_INSERT_Type_210(lht, rht) lht##IBMED##rht
+#define Z_z_INSERT_type_210(lht, rht) lht##ibm_ed##rht
 
-#define Z_z_APPEND_TYPE_162(lht)      lht##BFLOAT16
-#define Z_z_APPEND_Type_162(lht)      lht##bfloat16
-#define Z_z_APPEND_type_162(lht)      lht##bfloat16
-#define Z_z_INSERT_TYPE_162(lht, rht) lht##BFLOAT16##rht
-#define Z_z_INSERT_Type_162(lht, rht) lht##bfloat16##rht
-#define Z_z_INSERT_type_162(lht, rht) lht##bfloat16##rht
+#define Z_z_APPEND_TYPE_211(lht)      lht##BFLOAT16
+#define Z_z_APPEND_Type_211(lht)      lht##BFloat16
+#define Z_z_APPEND_type_211(lht)      lht##bfloat16
+#define Z_z_INSERT_TYPE_211(lht, rht) lht##BFLOAT16##rht
+#define Z_z_INSERT_Type_211(lht, rht) lht##BFloat16##rht
+#define Z_z_INSERT_type_211(lht, rht) lht##bfloat16##rht
 
-#define Z_PREPEND_TYPE(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_TYPE_, FUNDAMENTAL)
-#define Z_PREPEND_Type(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_Type_, FUNDAMENTAL)
-#define Z_PREPEND_type(FUNDAMENTAL) Z_JOIN_2(Z_z_PREPEND_type_, FUNDAMENTAL)
-#define Z_APPEND_TYPE( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_TYPE_,  FUNDAMENTAL)
-#define Z_APPEND_Type( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_Type_,  FUNDAMENTAL)
-#define Z_APPEND_type( FUNDAMENTAL) Z_JOIN_2(Z_z_APPEND_type_,  FUNDAMENTAL)
-#define Z_INSERT_TYPE( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_TYPE_,  FUNDAMENTAL)
-#define Z_INSERT_Type( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_Type_,  FUNDAMENTAL)
-#define Z_INSERT_type( FUNDAMENTAL) Z_JOIN_2(Z_z_INSERT_type_,  FUNDAMENTAL)
-
-/* MARK: - Number format name tokens: Fixed format real types */
+/* MARK: - Number format name tokens: Fixed-format real types */
 
 #define Z_z_INSERT_NUMBER_FORMAT_37(lht, rht) lht##IEEE_754_BINARY16##rht
 #define Z_z_INSERT_NUMBER_FORMAT_38(lht, rht) lht##IEEE_754_BINARY32##rht
@@ -457,7 +459,5 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_z_INSERT_NUMBER_FORMAT_44(lht, rht) lht##X87_DOUBLE_EXTENDED##rht
 #define Z_z_INSERT_NUMBER_FORMAT_45(lht, rht) lht##IBM_EXTENDED_DOUBLE##rht
 #define Z_z_INSERT_NUMBER_FORMAT_47(lht, rht) lht##BRAIN_FLOATING_POINT##rht
-
-#define Z_INSERT_NUMBER_FORMAT(NUMBER_FORMAT) Z_JOIN_2(Z_z_INSERT_NUMBER_FORMAT_, NUMBER_FORMAT)
 
 #endif /* Z_macros_T_H */
