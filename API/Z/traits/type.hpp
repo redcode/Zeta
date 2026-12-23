@@ -32,13 +32,17 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_traits_type_HPP
 
 #include <Z/keys/number.h>
+#include <Z/inspection/complex.h>
 #include <Z/inspection/Z.h>
+#include <Z/types/complex.hpp>
+#include <Z/types/imaginary.hpp>
 #include <Z/types/integral.hpp>
 #include <Z/types/real.hpp>
 #include <Z/types/pointer.hpp>
 #include <Z/traits/constants.hpp>
 #include <Z/traits/TypeList.hpp>
 #include <Z/classes/NaT.hpp>
+
 
 #if !Z_HAS(TypeList)
 #	include <Z/traits/control.hpp>
@@ -580,6 +584,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			is_block_object		      = false,
 			is_bool			      = false,
 			is_class		      = false,
+			is_complex		      = false,
 			is_compound		      = false,
 			is_const		      = false,
 			is_const_lvalue		      = false,
@@ -600,6 +605,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			is_function_reference	      = false,
 			is_function_rvalue_reference  = false,
 			is_fundamental		      = false,
+			is_imaginary		      = false,
 			is_indirection		      = false,
 			is_integer		      = false,
 			is_integral		      = false,
@@ -889,7 +895,6 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 	struct Number : Simple {
 		enum {	is_arithmetic  = true,
-			is_fundamental = true,
 			is_number      = true,
 			is_scalar      = true
 		};
@@ -900,8 +905,9 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 	};
 
 	struct Integral : Number {
-		enum {	is_exact    = true,
-			is_integral = true
+		enum {	is_exact       = true,
+			is_fundamental = true,
+			is_integral    = true
 		};
 	};
 
@@ -923,11 +929,22 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 	};
 
 	struct Real : Number {
-		enum {	is_real		      = true,
+		enum {	is_fundamental	      = true,
+			is_real		      = true,
 			is_signed	      = true,
 			is_signed_or_unsigned = true
 		};
 		enum {number_set = Z_NUMBER_SET_R};
+	};
+
+	struct Imaginary : Number {
+		enum {is_imaginary = true};
+		enum {number_set = Z_NUMBER_SET_I};
+	};
+
+	struct Complex : Number {
+		enum {is_complex = true};
+		enum {number_set = Z_NUMBER_SET_C};
 	};
 
 	struct FloatingPoint : Real {
@@ -942,7 +959,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 #		endif
 	};
 
-	// MARK: - Abstract: Standard and fixed C/C++ fundamental types
+	// MARK: - Abstract: Standard integral fundamental types
 
 	struct Void : Valid {
 		enum {	is_fundamental = true,
@@ -1007,48 +1024,48 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 #	undef Z_z_STD_INTEGRAL
 
 #	ifdef Z_BOOL
-
 		struct Bool : Integral {
 			enum {is_bool = true};
 
 			typedef zbool type;
 		};
-
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP98, WCHAR_T)
-
+#	ifdef Z_WCHAR
 		struct WChar : Natural { // TODO: Can be Integer
-			enum {fundamental = Z_FUNDAMENTAL_WCHAR};
+			enum {	fundamental	  = Z_WCHAR_FUNDAMENTAL/*,
+				fixed_fundamental = Z_WCHAR_FIXED_FUNDAMENTAL*/
+			};
 
 			typedef wchar_t type;
 		};
-
 #	endif
 
-#	define Z_z_STD_FIXED_CHARACTER(bits)				      \
-		struct Char##bits : Natural {				      \
-			enum {	fundamental	  = Z_FUNDAMENTAL_CHAR##bits, \
-				fixed_fundamental = Z_FUNDAMENTAL_UINT##bits  \
-			};						      \
-									      \
-			typedef char##bits##_t type;			      \
-			typedef char##bits##_t to_unsigned;		      \
+#	define Z_z_STD_FIXED_CHARACTER(bits)					     \
+		struct Char##bits : Natural {					     \
+			enum {	fundamental	  = Z_CHAR##bits##_FUNDAMENTAL,	     \
+				fixed_fundamental = Z_CHAR##bits##_FIXED_FUNDAMENTAL \
+			};							     \
+										     \
+			typedef char##bits##_t type;				     \
+			typedef char##bits##_t to_unsigned;			     \
 		};
 
-#	if Z_DIALECT_HAS_TYPE(CPP20, CHAR8_T)
+#	ifdef Z_CHAR8
 		Z_z_STD_FIXED_CHARACTER(8)
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP11, CHAR16_T)
+#	ifdef Z_CHAR16
 		Z_z_STD_FIXED_CHARACTER(16)
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP11, CHAR32_T)
+#	ifdef Z_CHAR32
 		Z_z_STD_FIXED_CHARACTER(32)
 #	endif
 
 #	undef Z_z_STD_FIXED_CHARACTER
+
+	// MARK: - Abstract: Fixed-width integral fundamental types
 
 #	define Z_z_FIXED_NATURAL(bits)								  \
 		struct UInt##bits : Natural {							  \
@@ -1152,6 +1169,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 #	undef Z_z_FIXED_NATURAL
 #	undef Z_z_FIXED_INTEGER
+
+	// MARK: - Abstract: Standard and fixed-format real fundamental types
 
 #	define Z_z_REAL(NAME, Name, name)								    \
 		struct Name : FloatingPoint {								    \
@@ -1288,10 +1307,516 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 #	undef Z_z_REAL
 
+	// MARK: Complex versions of the standard fundamental types
+
+#	define Z_z_COMPLEX(Name)			  \
+		struct Name##Complex : Complex {	  \
+			typedef Zeta::Name##Complex type; \
+		};
+
+#	ifdef Z_CHAR_COMPLEX
+		Z_z_COMPLEX(Char)
+#	endif
+
+#	ifdef Z_UCHAR_COMPLEX
+		Z_z_COMPLEX(UChar)
+#	endif
+
+#	ifdef Z_SCHAR_COMPLEX
+		Z_z_COMPLEX(SChar)
+#	endif
+
+#	ifdef Z_USHORT_COMPLEX
+		Z_z_COMPLEX(UShort)
+#	endif
+
+#	ifdef Z_SSHORT_COMPLEX
+		Z_z_COMPLEX(SShort)
+#	endif
+
+#	ifdef Z_UINT_COMPLEX
+		Z_z_COMPLEX(UInt)
+#	endif
+
+#	ifdef Z_SINT_COMPLEX
+		Z_z_COMPLEX(SInt)
+#	endif
+
+#	ifdef Z_ULONG_COMPLEX
+		Z_z_COMPLEX(ULong)
+#	endif
+
+#	ifdef Z_SLONG_COMPLEX
+		Z_z_COMPLEX(SLong)
+#	endif
+
+#	ifdef Z_ULLONG_COMPLEX
+		Z_z_COMPLEX(ULLong)
+#	endif
+
+#	ifdef Z_SLLONG_COMPLEX
+		Z_z_COMPLEX(SLLong)
+#	endif
+
+#	ifdef Z_WCHAR_COMPLEX
+		Z_z_COMPLEX(WChar)
+#	endif
+
+#	ifdef Z_CHAR8_COMPLEX
+		Z_z_COMPLEX(Char8)
+#	endif
+
+#	ifdef Z_CHAR16_COMPLEX
+		Z_z_COMPLEX(Char16)
+#	endif
+
+#	ifdef Z_CHAR32_COMPLEX
+		Z_z_COMPLEX(Char32)
+#	endif
+
+#	ifdef Z_FLOAT_COMPLEX
+		Z_z_COMPLEX(Float)
+#	endif
+
+#	ifdef Z_DOUBLE_COMPLEX
+		Z_z_COMPLEX(Double)
+#	endif
+
+#	ifdef Z_LDOUBLE_COMPLEX
+		Z_z_COMPLEX(LDouble)
+#	endif
+
+#	ifdef Z_FLOAT16_COMPLEX
+		Z_z_COMPLEX(Float16)
+#	endif
+
+#	ifdef Z_FLOAT32_COMPLEX
+		Z_z_COMPLEX(Float32)
+#	endif
+
+#	ifdef Z_FLOAT64_COMPLEX
+		Z_z_COMPLEX(Float64)
+#	endif
+
+#	ifdef Z_FLOAT128_COMPLEX
+		Z_z_COMPLEX(Float128)
+#	endif
+
+#	ifdef Z_FLOAT32X_COMPLEX
+		Z_z_COMPLEX(Float32x)
+#	endif
+
+#	ifdef Z_FLOAT64X_COMPLEX
+		Z_z_COMPLEX(Float64x)
+#	endif
+
+#	ifdef Z_FLOAT128X_COMPLEX
+		Z_z_COMPLEX(Float128x)
+#	endif
+
+#	ifdef Z_DECIMAL32_COMPLEX
+		Z_z_COMPLEX(Decimal32)
+#	endif
+
+#	ifdef Z_DECIMAL64_COMPLEX
+		Z_z_COMPLEX(Decimal64)
+#	endif
+
+#	ifdef Z_DECIMAL128_COMPLEX
+		Z_z_COMPLEX(Decimal128)
+#	endif
+
+#	ifdef Z_DECIMAL64X_COMPLEX
+		Z_z_COMPLEX(Decimal64x)
+#	endif
+
+#	ifdef Z_DECIMAL128X_COMPLEX
+		Z_z_COMPLEX(Decimal128x)
+#	endif
+
+	// MARK: Complex versions of the fixed-width integral fundamental types
+
+#	if defined(Z_UINT8_COMPLEX) && Z_UINT8_FUNDAMENTAL == Z_FUNDAMENTAL_UINT8
+		Z_z_COMPLEX(UInt8)
+#	endif
+
+#	if defined(Z_SINT8_COMPLEX) && Z_SINT8_FUNDAMENTAL == Z_FUNDAMENTAL_SINT8
+		Z_z_COMPLEX(SInt8)
+#	endif
+
+#	if defined(Z_UINT16_COMPLEX) && Z_UINT16_FUNDAMENTAL == Z_FUNDAMENTAL_UINT16
+		Z_z_COMPLEX(UInt16)
+#	endif
+
+#	if defined(Z_SINT16_COMPLEX) && Z_SINT16_FUNDAMENTAL == Z_FUNDAMENTAL_SINT16
+		Z_z_COMPLEX(SInt16)
+#	endif
+
+#	if defined(Z_UINT24_COMPLEX) && Z_UINT24_FUNDAMENTAL == Z_FUNDAMENTAL_UINT24
+		Z_z_COMPLEX(UInt24)
+#	endif
+
+#	if defined(Z_SINT24_COMPLEX) && Z_SINT24_FUNDAMENTAL == Z_FUNDAMENTAL_SINT24
+		Z_z_COMPLEX(SInt24)
+#	endif
+
+#	if defined(Z_UINT32_COMPLEX) && Z_UINT32_FUNDAMENTAL == Z_FUNDAMENTAL_UINT32
+		Z_z_COMPLEX(UInt32)
+#	endif
+
+#	if defined(Z_SINT32_COMPLEX) && Z_SINT32_FUNDAMENTAL == Z_FUNDAMENTAL_SINT32
+		Z_z_COMPLEX(SInt32)
+#	endif
+
+#	if defined(Z_UINT40_COMPLEX) && Z_UINT40_FUNDAMENTAL == Z_FUNDAMENTAL_UINT40
+		Z_z_COMPLEX(UInt40)
+#	endif
+
+#	if defined(Z_SINT40_COMPLEX) && Z_SINT40_FUNDAMENTAL == Z_FUNDAMENTAL_SINT40
+		Z_z_COMPLEX(SInt40)
+#	endif
+
+#	if defined(Z_UINT48_COMPLEX) && Z_UINT48_FUNDAMENTAL == Z_FUNDAMENTAL_UINT48
+		Z_z_COMPLEX(UInt48)
+#	endif
+
+#	if defined(Z_SINT48_COMPLEX) && Z_SINT48_FUNDAMENTAL == Z_FUNDAMENTAL_SINT48
+		Z_z_COMPLEX(SInt48)
+#	endif
+
+#	if defined(Z_UINT56_COMPLEX) && Z_UINT56_FUNDAMENTAL == Z_FUNDAMENTAL_UINT56
+		Z_z_COMPLEX(UInt56)
+#	endif
+
+#	if defined(Z_SINT56_COMPLEX) && Z_SINT56_FUNDAMENTAL == Z_FUNDAMENTAL_SINT56
+		Z_z_COMPLEX(SInt56)
+#	endif
+
+#	if defined(Z_UINT64_COMPLEX) && Z_UINT64_FUNDAMENTAL == Z_FUNDAMENTAL_UINT64
+		Z_z_COMPLEX(UInt64)
+#	endif
+
+#	if defined(Z_SINT64_COMPLEX) && Z_SINT64_FUNDAMENTAL == Z_FUNDAMENTAL_SINT64
+		Z_z_COMPLEX(SInt64)
+#	endif
+
+#	if defined(Z_UINT128_COMPLEX) && Z_UINT128_FUNDAMENTAL == Z_FUNDAMENTAL_UINT128
+		Z_z_COMPLEX(UInt128)
+#	endif
+
+#	if defined(Z_SINT128_COMPLEX) && Z_SINT128_FUNDAMENTAL == Z_FUNDAMENTAL_SINT128
+		Z_z_COMPLEX(SInt128)
+#	endif
+
+	// MARK: Complex versions of the fixed-format real fundamental types
+
+#	if defined(Z_BFP16_COMPLEX) && Z_BFP16_FUNDAMENTAL == Z_FUNDAMENTAL_BFP16
+		Z_z_COMPLEX(BFP16)
+#	endif
+
+#	if defined(Z_BFP32_COMPLEX) && Z_BFP32_FUNDAMENTAL == Z_FUNDAMENTAL_BFP32
+		Z_z_COMPLEX(BFP32)
+#	endif
+
+#	if defined(Z_BFP64_COMPLEX) && Z_BFP64_FUNDAMENTAL == Z_FUNDAMENTAL_BFP64
+		Z_z_COMPLEX(BFP64)
+#	endif
+
+#	if defined(Z_BFP128_COMPLEX) && Z_BFP128_FUNDAMENTAL == Z_FUNDAMENTAL_BFP128
+		Z_z_COMPLEX(BFP128)
+#	endif
+
+#	if defined(Z_DFP32_COMPLEX) && Z_DFP32_FUNDAMENTAL == Z_FUNDAMENTAL_DFP32
+		Z_z_COMPLEX(DFP32)
+#	endif
+
+#	if defined(Z_DFP64_COMPLEX) && Z_DFP64_FUNDAMENTAL == Z_FUNDAMENTAL_DFP64
+		Z_z_COMPLEX(DFP64)
+#	endif
+
+#	if defined(Z_DFP128_COMPLEX) && Z_DFP128_FUNDAMENTAL == Z_FUNDAMENTAL_DFP128
+		Z_z_COMPLEX(DFP128)
+#	endif
+
+#	if defined(Z_X87_DE80_COMPLEX) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
+		Z_z_COMPLEX(x87DE80)
+#	endif
+
+#	if defined(Z_X87_DE96_COMPLEX) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
+		Z_z_COMPLEX(x87DE96)
+#	endif
+
+#	if defined(Z_X87_DE128_COMPLEX) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
+		Z_z_COMPLEX(x87DE128)
+#	endif
+
+#	if defined(Z_IBM_ED_COMPLEX) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
+		Z_z_COMPLEX(IBMED)
+#	endif
+
+#	if defined(Z_BFLOAT16_COMPLEX) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
+		Z_z_COMPLEX(BFloat16)
+#	endif
+
+#	undef Z_z_COMPLEX
+
+	// MARK: Imaginary versions of the standard fundamental types
+
+#	define Z_z_IMAGINARY(Name)			    \
+		struct Name##Imaginary : Imaginary {	    \
+			typedef Zeta::Name##Imaginary type; \
+		};
+
+#	ifdef Z_CHAR_IMAGINARY
+		Z_z_IMAGINARY(Char)
+#	endif
+
+#	ifdef Z_UCHAR_IMAGINARY
+		Z_z_IMAGINARY(UChar)
+#	endif
+
+#	ifdef Z_SCHAR_IMAGINARY
+		Z_z_IMAGINARY(SChar)
+#	endif
+
+#	ifdef Z_USHORT_IMAGINARY
+		Z_z_IMAGINARY(UShort)
+#	endif
+
+#	ifdef Z_SSHORT_IMAGINARY
+		Z_z_IMAGINARY(SShort)
+#	endif
+
+#	ifdef Z_UINT_IMAGINARY
+		Z_z_IMAGINARY(UInt)
+#	endif
+
+#	ifdef Z_SINT_IMAGINARY
+		Z_z_IMAGINARY(SInt)
+#	endif
+
+#	ifdef Z_ULONG_IMAGINARY
+		Z_z_IMAGINARY(ULong)
+#	endif
+
+#	ifdef Z_SLONG_IMAGINARY
+		Z_z_IMAGINARY(SLong)
+#	endif
+
+#	ifdef Z_ULLONG_IMAGINARY
+		Z_z_IMAGINARY(ULLong)
+#	endif
+
+#	ifdef Z_SLLONG_IMAGINARY
+		Z_z_IMAGINARY(SLLong)
+#	endif
+
+#	ifdef Z_WCHAR_IMAGINARY
+		Z_z_IMAGINARY(WChar)
+#	endif
+
+#	ifdef Z_CHAR8_IMAGINARY
+		Z_z_IMAGINARY(Char8)
+#	endif
+
+#	ifdef Z_CHAR16_IMAGINARY
+		Z_z_IMAGINARY(Char16)
+#	endif
+
+#	ifdef Z_CHAR32_IMAGINARY
+		Z_z_IMAGINARY(Char32)
+#	endif
+
+#	ifdef Z_FLOAT_IMAGINARY
+		Z_z_IMAGINARY(Float)
+#	endif
+
+#	ifdef Z_DOUBLE_IMAGINARY
+		Z_z_IMAGINARY(Double)
+#	endif
+
+#	ifdef Z_LDOUBLE_IMAGINARY
+		Z_z_IMAGINARY(LDouble)
+#	endif
+
+#	ifdef Z_FLOAT16_IMAGINARY
+		Z_z_IMAGINARY(Float16)
+#	endif
+
+#	ifdef Z_FLOAT32_IMAGINARY
+		Z_z_IMAGINARY(Float32)
+#	endif
+
+#	ifdef Z_FLOAT64_IMAGINARY
+		Z_z_IMAGINARY(Float64)
+#	endif
+
+#	ifdef Z_FLOAT128_IMAGINARY
+		Z_z_IMAGINARY(Float128)
+#	endif
+
+#	ifdef Z_FLOAT32X_IMAGINARY
+		Z_z_IMAGINARY(Float32x)
+#	endif
+
+#	ifdef Z_FLOAT64X_IMAGINARY
+		Z_z_IMAGINARY(Float64x)
+#	endif
+
+#	ifdef Z_FLOAT128X_IMAGINARY
+		Z_z_IMAGINARY(Float128x)
+#	endif
+
+#	ifdef Z_DECIMAL32_IMAGINARY
+		Z_z_IMAGINARY(Decimal32)
+#	endif
+
+#	ifdef Z_DECIMAL64_IMAGINARY
+		Z_z_IMAGINARY(Decimal64)
+#	endif
+
+#	ifdef Z_DECIMAL128_IMAGINARY
+		Z_z_IMAGINARY(Decimal128)
+#	endif
+
+#	ifdef Z_DECIMAL64X_IMAGINARY
+		Z_z_IMAGINARY(Decimal64x)
+#	endif
+
+#	ifdef Z_DECIMAL128X_IMAGINARY
+		Z_z_IMAGINARY(Decimal128x)
+#	endif
+
+	// MARK: Imaginary versions of the fixed-width integral fundamental types
+
+#	if defined(Z_UINT8_IMAGINARY) && Z_UINT8_FUNDAMENTAL == Z_FUNDAMENTAL_UINT8
+		Z_z_IMAGINARY(UInt8)
+#	endif
+
+#	if defined(Z_SINT8_IMAGINARY) && Z_SINT8_FUNDAMENTAL == Z_FUNDAMENTAL_SINT8
+		Z_z_IMAGINARY(SInt8)
+#	endif
+
+#	if defined(Z_UINT16_IMAGINARY) && Z_UINT16_FUNDAMENTAL == Z_FUNDAMENTAL_UINT16
+		Z_z_IMAGINARY(UInt16)
+#	endif
+
+#	if defined(Z_SINT16_IMAGINARY) && Z_SINT16_FUNDAMENTAL == Z_FUNDAMENTAL_SINT16
+		Z_z_IMAGINARY(SInt16)
+#	endif
+
+#	if defined(Z_UINT24_IMAGINARY) && Z_UINT24_FUNDAMENTAL == Z_FUNDAMENTAL_UINT24
+		Z_z_IMAGINARY(UInt24)
+#	endif
+
+#	if defined(Z_SINT24_IMAGINARY) && Z_SINT24_FUNDAMENTAL == Z_FUNDAMENTAL_SINT24
+		Z_z_IMAGINARY(SInt24)
+#	endif
+
+#	if defined(Z_UINT32_IMAGINARY) && Z_UINT32_FUNDAMENTAL == Z_FUNDAMENTAL_UINT32
+		Z_z_IMAGINARY(UInt32)
+#	endif
+
+#	if defined(Z_SINT32_IMAGINARY) && Z_SINT32_FUNDAMENTAL == Z_FUNDAMENTAL_SINT32
+		Z_z_IMAGINARY(SInt32)
+#	endif
+
+#	if defined(Z_UINT40_IMAGINARY) && Z_UINT40_FUNDAMENTAL == Z_FUNDAMENTAL_UINT40
+		Z_z_IMAGINARY(UInt40)
+#	endif
+
+#	if defined(Z_SINT40_IMAGINARY) && Z_SINT40_FUNDAMENTAL == Z_FUNDAMENTAL_SINT40
+		Z_z_IMAGINARY(SInt40)
+#	endif
+
+#	if defined(Z_UINT48_IMAGINARY) && Z_UINT48_FUNDAMENTAL == Z_FUNDAMENTAL_UINT48
+		Z_z_IMAGINARY(UInt48)
+#	endif
+
+#	if defined(Z_SINT48_IMAGINARY) && Z_SINT48_FUNDAMENTAL == Z_FUNDAMENTAL_SINT48
+		Z_z_IMAGINARY(SInt48)
+#	endif
+
+#	if defined(Z_UINT56_IMAGINARY) && Z_UINT56_FUNDAMENTAL == Z_FUNDAMENTAL_UINT56
+		Z_z_IMAGINARY(UInt56)
+#	endif
+
+#	if defined(Z_SINT56_IMAGINARY) && Z_SINT56_FUNDAMENTAL == Z_FUNDAMENTAL_SINT56
+		Z_z_IMAGINARY(SInt56)
+#	endif
+
+#	if defined(Z_UINT64_IMAGINARY) && Z_UINT64_FUNDAMENTAL == Z_FUNDAMENTAL_UINT64
+		Z_z_IMAGINARY(UInt64)
+#	endif
+
+#	if defined(Z_SINT64_IMAGINARY) && Z_SINT64_FUNDAMENTAL == Z_FUNDAMENTAL_SINT64
+		Z_z_IMAGINARY(SInt64)
+#	endif
+
+#	if defined(Z_UINT128_IMAGINARY) && Z_UINT128_FUNDAMENTAL == Z_FUNDAMENTAL_UINT128
+		Z_z_IMAGINARY(UInt128)
+#	endif
+
+#	if defined(Z_SINT128_IMAGINARY) && Z_SINT128_FUNDAMENTAL == Z_FUNDAMENTAL_SINT128
+		Z_z_IMAGINARY(SInt128)
+#	endif
+
+	// MARK: Imaginary versions of the fixed-format real fundamental types
+
+#	if defined(Z_BFP16_IMAGINARY) && Z_BFP16_FUNDAMENTAL == Z_FUNDAMENTAL_BFP16
+		Z_z_IMAGINARY(BFP16)
+#	endif
+
+#	if defined(Z_BFP32_IMAGINARY) && Z_BFP32_FUNDAMENTAL == Z_FUNDAMENTAL_BFP32
+		Z_z_IMAGINARY(BFP32)
+#	endif
+
+#	if defined(Z_BFP64_IMAGINARY) && Z_BFP64_FUNDAMENTAL == Z_FUNDAMENTAL_BFP64
+		Z_z_IMAGINARY(BFP64)
+#	endif
+
+#	if defined(Z_BFP128_IMAGINARY) && Z_BFP128_FUNDAMENTAL == Z_FUNDAMENTAL_BFP128
+		Z_z_IMAGINARY(BFP128)
+#	endif
+
+#	if defined(Z_DFP32_IMAGINARY) && Z_DFP32_FUNDAMENTAL == Z_FUNDAMENTAL_DFP32
+		Z_z_IMAGINARY(DFP32)
+#	endif
+
+#	if defined(Z_DFP64_IMAGINARY) && Z_DFP64_FUNDAMENTAL == Z_FUNDAMENTAL_DFP64
+		Z_z_IMAGINARY(DFP64)
+#	endif
+
+#	if defined(Z_DFP128_IMAGINARY) && Z_DFP128_FUNDAMENTAL == Z_FUNDAMENTAL_DFP128
+		Z_z_IMAGINARY(DFP128)
+#	endif
+
+#	if defined(Z_X87_DE80_IMAGINARY) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
+		Z_z_IMAGINARY(x87DE80)
+#	endif
+
+#	if defined(Z_X87_DE96_IMAGINARY) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
+		Z_z_IMAGINARY(x87DE96)
+#	endif
+
+#	if defined(Z_X87_DE128_IMAGINARY) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
+		Z_z_IMAGINARY(x87DE128)
+#	endif
+
+#	if defined(Z_IBM_ED_IMAGINARY) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
+		Z_z_IMAGINARY(IBMED)
+#	endif
+
+#	if defined(Z_BFLOAT16_IMAGINARY) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
+		Z_z_IMAGINARY(BFloat16)
+#	endif
+
+#	undef Z_z_IMAGINARY
+
 #	if Z_HAS_MEMBER(Type, is_nullptr)
 		struct NullPtr : PointerLike {
-			enum {	is_fundamental	= true,
-				is_nullptr = true
+			enum {	is_fundamental = true,
+				is_nullptr     = true
 			};
 
 			typedef decltype(nullptr) type;
@@ -1623,9 +2148,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 	template <zbool e, class t> struct Construct;
 
 	template <class t> struct Construct<false, t> : Storable {
-		enum {	is_class		  = true,
-			is_statically_allocatable = true
-		};
+		enum {is_statically_allocatable = true};
 
 		typedef t type;
 	};
@@ -1691,11 +2214,15 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 #	endif
 
 	template <class t> struct Kind<false, Structure, t> : Kind<false, PossibleTemplate, t> {
-		enum {is_structure = true};
+		enum {	is_class     = true,
+			is_structure = true
+		};
 	};
 
 	template <class t> struct Kind<true, Structure, t> : Kind<true, PossibleTemplate, t> {
-		enum {is_structure = true};
+		enum {	is_class     = true,
+			is_structure = true
+		};
 
 #		if Z_HAS_MEMBER(Type, has_virtual_destructor)
 			enum {has_virtual_destructor = Z_COMPILER_TRAIT(TYPE_HAS_VIRTUAL_DESTRUCTOR)(t)};
@@ -1720,7 +2247,9 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 #	if Z_HAS_MEMBER(Type, is_union)
 		template <zbool e, class t> struct Kind<e, Union, t> : Kind<e, PossibleTemplate, t> {
-			enum {is_union = true};
+			enum {	is_class = true,
+				is_union = true
+			};
 		};
 #	endif
 
@@ -2552,7 +3081,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 
 	template <Bool e, class t> struct Case : Mixins::Unqualified<Abstract::Kind<e, Ambiguous<t>::kind, t> > {};
 
-	// MARK: - Specializations: Standard C/C++ fundamental types
+	// MARK: - Specializations: Standard fundamental types
 
 	template <Bool e> struct Case<e, void  > : Mixins::Unqualified<Abstract::Void  > {};
 	template <Bool e> struct Case<e, Char  > : Mixins::Unqualified<Abstract::Char  > {};
@@ -2577,19 +3106,19 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 		template <Bool e> struct Case<e, Bool> : Mixins::Unqualified<Abstract::Bool> {};
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP98, WCHAR_T)
+#	ifdef Z_WCHAR
 		template <Bool e> struct Case<e, WChar> : Mixins::Unqualified<Abstract::WChar> {};
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP20, CHAR8_T)
+#	ifdef Z_CHAR8
 		template <Bool e> struct Case<e, Char8> : Mixins::Unqualified<Abstract::Char8> {};
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP11, CHAR16_T)
+#	ifdef Z_CHAR16
 		template <Bool e> struct Case<e, Char16> : Mixins::Unqualified<Abstract::Char16> {};
 #	endif
 
-#	if Z_DIALECT_HAS_TYPE(CPP11, CHAR32_T)
+#	ifdef Z_CHAR32
 		template <Bool e> struct Case<e, Char32> : Mixins::Unqualified<Abstract::Char32> {};
 #	endif
 
@@ -2657,7 +3186,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 		template <Bool e> struct Case<e, NullPtr> : Mixins::Unqualified<Abstract::NullPtr> {};
 #	endif
 
-	// MARK: - Specializations: Fixed-width integral types
+	// MARK: - Specializations: Fixed-width integral fundamental types
 
 #	if defined(Z_UINT8) && Z_UINT8_FUNDAMENTAL == Z_FUNDAMENTAL_UINT8
 		template <Bool e> struct Case<e, UInt8> : Mixins::Unqualified<Abstract::UInt8> {};
@@ -2731,7 +3260,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 		template <Bool e> struct Case<e, SInt128> : Mixins::Unqualified<Abstract::SInt128> {};
 #	endif
 
-	// MARK: - Specializations: Fixed-format real types
+	// MARK: - Specializations: Fixed-format real fundamental types
 
 #	if defined(Z_BFP16) && Z_BFP16_FUNDAMENTAL == Z_FUNDAMENTAL_BFP16
 		template <Bool e> struct Case<e, BFP16> : Mixins::Unqualified<Abstract::BFP16> {};
@@ -2779,6 +3308,498 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 
 #	if defined(Z_BFLOAT16) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
 		template <Bool e> struct Case<e, BFloat16> : Mixins::Unqualified<Abstract::BFloat16> {};
+#	endif
+
+	// MARK: Complex versions of the standard fundamental types
+
+#	ifdef Z_CHAR_COMPLEX
+		template <Bool e> struct Case<e, CharComplex> : Mixins::Unqualified<Abstract::CharComplex> {};
+#	endif
+
+#	ifdef Z_UCHAR_COMPLEX
+		template <Bool e> struct Case<e, UCharComplex > : Mixins::Unqualified<Abstract::UCharComplex> {};
+#	endif
+
+#	ifdef Z_SCHAR_COMPLEX
+		template <Bool e> struct Case<e, SCharComplex> : Mixins::Unqualified<Abstract::SCharComplex> {};
+#	endif
+
+#	ifdef Z_USHORT_COMPLEX
+		template <Bool e> struct Case<e, UShortComplex> : Mixins::Unqualified<Abstract::UShortComplex> {};
+#	endif
+
+#	ifdef Z_SSHORT_COMPLEX
+		template <Bool e> struct Case<e, SShortComplex> : Mixins::Unqualified<Abstract::SShortComplex> {};
+#	endif
+
+#	ifdef Z_UINT_COMPLEX
+		template <Bool e> struct Case<e, UIntComplex> : Mixins::Unqualified<Abstract::UIntComplex> {};
+#	endif
+
+#	ifdef Z_SINT_COMPLEX
+		template <Bool e> struct Case<e, SIntComplex> : Mixins::Unqualified<Abstract::SIntComplex> {};
+#	endif
+
+#	ifdef Z_ULONG_COMPLEX
+		template <Bool e> struct Case<e, ULongComplex> : Mixins::Unqualified<Abstract::ULongComplex> {};
+#	endif
+
+#	ifdef Z_SLONG_COMPLEX
+		template <Bool e> struct Case<e, SLongComplex> : Mixins::Unqualified<Abstract::SLongComplex> {};
+#	endif
+
+#	ifdef Z_ULLONG_COMPLEX
+		template <Bool e> struct Case<e, ULLongComplex> : Mixins::Unqualified<Abstract::ULLongComplex> {};
+#	endif
+
+#	ifdef Z_SLLONG_COMPLEX
+		template <Bool e> struct Case<e, SLLongComplex> : Mixins::Unqualified<Abstract::SLLongComplex> {};
+#	endif
+
+#	ifdef Z_WCHAR_COMPLEX
+		template <Bool e> struct Case<e, WCharComplex> : Mixins::Unqualified<Abstract::WCharComplex> {};
+#	endif
+
+#	ifdef Z_CHAR8_COMPLEX
+		template <Bool e> struct Case<e, Char8Complex> : Mixins::Unqualified<Abstract::Char8Complex> {};
+#	endif
+
+#	ifdef Z_CHAR16_COMPLEX
+		template <Bool e> struct Case<e, Char16Complex> : Mixins::Unqualified<Abstract::Char16Complex> {};
+#	endif
+
+#	ifdef Z_CHAR32_COMPLEX
+		template <Bool e> struct Case<e, Char32Complex> : Mixins::Unqualified<Abstract::Char32Complex> {};
+#	endif
+
+#	ifdef Z_FLOAT_COMPLEX
+		template <Bool e> struct Case<e, FloatComplex> : Mixins::Unqualified<Abstract::FloatComplex> {};
+#	endif
+
+#	ifdef Z_DOUBLE_COMPLEX
+		template <Bool e> struct Case<e, DoubleComplex> : Mixins::Unqualified<Abstract::DoubleComplex> {};
+#	endif
+
+#	ifdef Z_LDOUBLE_COMPLEX
+		template <Bool e> struct Case<e, LDoubleComplex> : Mixins::Unqualified<Abstract::LDoubleComplex> {};
+#	endif
+
+#	ifdef Z_FLOAT16_COMPLEX
+		template <Bool e> struct Case<e, Float16Complex> : Mixins::Unqualified<Abstract::Float16Complex> {};
+#	endif
+
+#	ifdef Z_FLOAT32_COMPLEX
+		template <Bool e> struct Case<e, Float32Complex> : Mixins::Unqualified<Abstract::Float32Complex> {};
+#	endif
+
+#	ifdef Z_FLOAT64_COMPLEX
+		template <Bool e> struct Case<e, Float64Complex> : Mixins::Unqualified<Abstract::Float64Complex> {};
+#	endif
+
+#	ifdef Z_FLOAT128_COMPLEX
+		template <Bool e> struct Case<e, Float128Complex> : Mixins::Unqualified<Abstract::Float128Complex> {};
+#	endif
+
+#	ifdef Z_FLOAT32X_COMPLEX
+		template <Bool e> struct Case<e, Float32xComplex> : Mixins::Unqualified<Abstract::Float32xComplex> {};
+#	endif
+
+#	ifdef Z_FLOAT64X_COMPLEX
+		template <Bool e> struct Case<e, Float64xComplex> : Mixins::Unqualified<Abstract::Float64xComplex> {};
+#	endif
+
+#	ifdef Z_FLOAT128X_COMPLEX
+		template <Bool e> struct Case<e, Float128xComplex> : Mixins::Unqualified<Abstract::Float128xComplex> {};
+#	endif
+
+#	ifdef Z_DECIMAL32_COMPLEX
+		template <Bool e> struct Case<e, Decimal32Complex> : Mixins::Unqualified<Abstract::Decimal32Complex> {};
+#	endif
+
+#	ifdef Z_DECIMAL64_COMPLEX
+		template <Bool e> struct Case<e, Decimal64Complex> : Mixins::Unqualified<Abstract::Decimal64Complex> {};
+#	endif
+
+#	ifdef Z_DECIMAL128_COMPLEX
+		template <Bool e> struct Case<e, Decimal128Complex> : Mixins::Unqualified<Abstract::Decimal128Complex> {};
+#	endif
+
+#	ifdef Z_DECIMAL64X_COMPLEX
+		template <Bool e> struct Case<e, Decimal64xComplex> : Mixins::Unqualified<Abstract::Decimal64xComplex> {};
+#	endif
+
+#	ifdef Z_DECIMAL128X_COMPLEX
+		template <Bool e> struct Case<e, Decimal128xComplex> : Mixins::Unqualified<Abstract::Decimal128xComplex> {};
+#	endif
+
+	// MARK: Complex versions of the fixed-width integral fundamental types
+
+#	if defined(Z_UINT8_COMPLEX) && Z_UINT8_FUNDAMENTAL == Z_FUNDAMENTAL_UINT8
+		template <Bool e> struct Case<e, UInt8Complex> : Mixins::Unqualified<Abstract::UInt8Complex> {};
+#	endif
+
+#	if defined(Z_SINT8_COMPLEX) && Z_SINT8_FUNDAMENTAL == Z_FUNDAMENTAL_SINT8
+		template <Bool e> struct Case<e, SInt8Complex> : Mixins::Unqualified<Abstract::SInt8Complex> {};
+#	endif
+
+#	if defined(Z_UINT16_COMPLEX) && Z_UINT16_FUNDAMENTAL == Z_FUNDAMENTAL_UINT16
+		template <Bool e> struct Case<e, UInt16Complex> : Mixins::Unqualified<Abstract::UInt16Complex> {};
+#	endif
+
+#	if defined(Z_SINT16_COMPLEX) && Z_SINT16_FUNDAMENTAL == Z_FUNDAMENTAL_SINT16
+		template <Bool e> struct Case<e, SInt16Complex> : Mixins::Unqualified<Abstract::SInt16Complex> {};
+#	endif
+
+#	if defined(Z_UINT24_COMPLEX) && Z_UINT24_FUNDAMENTAL == Z_FUNDAMENTAL_UINT24
+		template <Bool e> struct Case<e, UInt24Complex> : Mixins::Unqualified<Abstract::UInt24Complex> {};
+#	endif
+
+#	if defined(Z_SINT24_COMPLEX) && Z_SINT24_FUNDAMENTAL == Z_FUNDAMENTAL_SINT24
+		template <Bool e> struct Case<e, SInt24Complex> : Mixins::Unqualified<Abstract::SInt24Complex> {};
+#	endif
+
+#	if defined(Z_UINT32_COMPLEX) && Z_UINT32_FUNDAMENTAL == Z_FUNDAMENTAL_UINT32
+		template <Bool e> struct Case<e, UInt32Complex> : Mixins::Unqualified<Abstract::UInt32Complex> {};
+#	endif
+
+#	if defined(Z_SINT32_COMPLEX) && Z_SINT32_FUNDAMENTAL == Z_FUNDAMENTAL_SINT32
+		template <Bool e> struct Case<e, SInt32Complex> : Mixins::Unqualified<Abstract::SInt32Complex> {};
+#	endif
+
+#	if defined(Z_UINT40_COMPLEX) && Z_UINT40_FUNDAMENTAL == Z_FUNDAMENTAL_UINT40
+		template <Bool e> struct Case<e, UInt40Complex> : Mixins::Unqualified<Abstract::UInt40Complex> {};
+#	endif
+
+#	if defined(Z_SINT40_COMPLEX) && Z_SINT40_FUNDAMENTAL == Z_FUNDAMENTAL_SINT40
+		template <Bool e> struct Case<e, SInt40Complex> : Mixins::Unqualified<Abstract::SInt40Complex> {};
+#	endif
+
+#	if defined(Z_UINT48_COMPLEX) && Z_UINT48_FUNDAMENTAL == Z_FUNDAMENTAL_UINT48
+		template <Bool e> struct Case<e, UInt48Complex> : Mixins::Unqualified<Abstract::UInt48Complex> {};
+#	endif
+
+#	if defined(Z_SINT48_COMPLEX) && Z_SINT48_FUNDAMENTAL == Z_FUNDAMENTAL_SINT48
+		template <Bool e> struct Case<e, SInt48Complex> : Mixins::Unqualified<Abstract::SInt48Complex> {};
+#	endif
+
+#	if defined(Z_UINT56_COMPLEX) && Z_UINT56_FUNDAMENTAL == Z_FUNDAMENTAL_UINT56
+		template <Bool e> struct Case<e, UInt56Complex> : Mixins::Unqualified<Abstract::UInt56Complex> {};
+#	endif
+
+#	if defined(Z_SINT56_COMPLEX) && Z_SINT56_FUNDAMENTAL == Z_FUNDAMENTAL_SINT56
+		template <Bool e> struct Case<e, SInt56Complex> : Mixins::Unqualified<Abstract::SInt56Complex> {};
+#	endif
+
+#	if defined(Z_UINT64_COMPLEX) && Z_UINT64_FUNDAMENTAL == Z_FUNDAMENTAL_UINT64
+		template <Bool e> struct Case<e, UInt64Complex> : Mixins::Unqualified<Abstract::UInt64Complex> {};
+#	endif
+
+#	if defined(Z_SINT64_COMPLEX) && Z_SINT64_FUNDAMENTAL == Z_FUNDAMENTAL_SINT64
+		template <Bool e> struct Case<e, SInt64Complex> : Mixins::Unqualified<Abstract::SInt64Complex> {};
+#	endif
+
+#	if defined(Z_UINT128_COMPLEX) && Z_UINT128_FUNDAMENTAL == Z_FUNDAMENTAL_UINT128
+		template <Bool e> struct Case<e, UInt128Complex> : Mixins::Unqualified<Abstract::UInt128Complex> {};
+#	endif
+
+#	if defined(Z_SINT128_COMPLEX) && Z_SINT128_FUNDAMENTAL == Z_FUNDAMENTAL_SINT128
+		template <Bool e> struct Case<e, SInt128Complex> : Mixins::Unqualified<Abstract::SInt128Complex> {};
+#	endif
+
+	// MARK: Complex versions of the fixed-format real fundamental types
+
+#	if defined(Z_BFP16_COMPLEX) && Z_BFP16_FUNDAMENTAL == Z_FUNDAMENTAL_BFP16
+		template <Bool e> struct Case<e, BFP16Complex> : Mixins::Unqualified<Abstract::BFP16Complex> {};
+#	endif
+
+#	if defined(Z_BFP32_COMPLEX) && Z_BFP32_FUNDAMENTAL == Z_FUNDAMENTAL_BFP32
+		template <Bool e> struct Case<e, BFP32Complex> : Mixins::Unqualified<Abstract::BFP32Complex> {};
+#	endif
+
+#	if defined(Z_BFP64_COMPLEX) && Z_BFP64_FUNDAMENTAL == Z_FUNDAMENTAL_BFP64
+		template <Bool e> struct Case<e, BFP64Complex> : Mixins::Unqualified<Abstract::BFP64Complex> {};
+#	endif
+
+#	if defined(Z_BFP128_COMPLEX) && Z_BFP128_FUNDAMENTAL == Z_FUNDAMENTAL_BFP128
+		template <Bool e> struct Case<e, BFP128Complex> : Mixins::Unqualified<Abstract::BFP128Complex> {};
+#	endif
+
+#	if defined(Z_DFP32_COMPLEX) && Z_DFP32_FUNDAMENTAL == Z_FUNDAMENTAL_DFP32
+		template <Bool e> struct Case<e, DFP32Complex> : Mixins::Unqualified<Abstract::DFP32Complex> {};
+#	endif
+
+#	if defined(Z_DFP64_COMPLEX) && Z_DFP64_FUNDAMENTAL == Z_FUNDAMENTAL_DFP64
+		template <Bool e> struct Case<e, DFP64Complex> : Mixins::Unqualified<Abstract::DFP64Complex> {};
+#	endif
+
+#	if defined(Z_DFP128_COMPLEX) && Z_DFP128_FUNDAMENTAL == Z_FUNDAMENTAL_DFP128
+		template <Bool e> struct Case<e, DFP128Complex> : Mixins::Unqualified<Abstract::DFP128Complex> {};
+#	endif
+
+#	if defined(Z_X87_DE80_COMPLEX) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
+		template <Bool e> struct Case<e, x87DE80Complex> : Mixins::Unqualified<Abstract::x87DE80Complex> {};
+#	endif
+
+#	if defined(Z_X87_DE96_COMPLEX) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
+		template <Bool e> struct Case<e, x87DE96Complex> : Mixins::Unqualified<Abstract::x87DE96Complex> {};
+#	endif
+
+#	if defined(Z_X87_DE128_COMPLEX) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
+		template <Bool e> struct Case<e, x87DE128Complex> : Mixins::Unqualified<Abstract::x87DE128Complex> {};
+#	endif
+
+#	if defined(Z_IBM_ED_COMPLEX) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
+		template <Bool e> struct Case<e, IBMEDComplex> : Mixins::Unqualified<Abstract::IBMEDComplex> {};
+#	endif
+
+#	if defined(Z_BFLOAT16_COMPLEX) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
+		template <Bool e> struct Case<e, BFloat16Complex> : Mixins::Unqualified<Abstract::BFloat16Complex> {};
+#	endif
+
+	// MARK: Imaginary versions of the standard fundamental types
+
+#	ifdef Z_CHAR_IMAGINARY
+		template <Bool e> struct Case<e, CharImaginary> : Mixins::Unqualified<Abstract::CharImaginary> {};
+#	endif
+
+#	ifdef Z_UCHAR_IMAGINARY
+		template <Bool e> struct Case<e, UCharImaginary > : Mixins::Unqualified<Abstract::UCharImaginary> {};
+#	endif
+
+#	ifdef Z_SCHAR_IMAGINARY
+		template <Bool e> struct Case<e, SCharImaginary> : Mixins::Unqualified<Abstract::SCharImaginary> {};
+#	endif
+
+#	ifdef Z_USHORT_IMAGINARY
+		template <Bool e> struct Case<e, UShortImaginary> : Mixins::Unqualified<Abstract::UShortImaginary> {};
+#	endif
+
+#	ifdef Z_SSHORT_IMAGINARY
+		template <Bool e> struct Case<e, SShortImaginary> : Mixins::Unqualified<Abstract::SShortImaginary> {};
+#	endif
+
+#	ifdef Z_UINT_IMAGINARY
+		template <Bool e> struct Case<e, UIntImaginary> : Mixins::Unqualified<Abstract::UIntImaginary> {};
+#	endif
+
+#	ifdef Z_SINT_IMAGINARY
+		template <Bool e> struct Case<e, SIntImaginary> : Mixins::Unqualified<Abstract::SIntImaginary> {};
+#	endif
+
+#	ifdef Z_ULONG_IMAGINARY
+		template <Bool e> struct Case<e, ULongImaginary> : Mixins::Unqualified<Abstract::ULongImaginary> {};
+#	endif
+
+#	ifdef Z_SLONG_IMAGINARY
+		template <Bool e> struct Case<e, SLongImaginary> : Mixins::Unqualified<Abstract::SLongImaginary> {};
+#	endif
+
+#	ifdef Z_ULLONG_IMAGINARY
+		template <Bool e> struct Case<e, ULLongImaginary> : Mixins::Unqualified<Abstract::ULLongImaginary> {};
+#	endif
+
+#	ifdef Z_SLLONG_IMAGINARY
+		template <Bool e> struct Case<e, SLLongImaginary> : Mixins::Unqualified<Abstract::SLLongImaginary> {};
+#	endif
+
+#	ifdef Z_WCHAR_IMAGINARY
+		template <Bool e> struct Case<e, WCharImaginary> : Mixins::Unqualified<Abstract::WCharImaginary> {};
+#	endif
+
+#	ifdef Z_CHAR8_IMAGINARY
+		template <Bool e> struct Case<e, Char8Imaginary> : Mixins::Unqualified<Abstract::Char8Imaginary> {};
+#	endif
+
+#	ifdef Z_CHAR16_IMAGINARY
+		template <Bool e> struct Case<e, Char16Imaginary> : Mixins::Unqualified<Abstract::Char16Imaginary> {};
+#	endif
+
+#	ifdef Z_CHAR32_IMAGINARY
+		template <Bool e> struct Case<e, Char32Imaginary> : Mixins::Unqualified<Abstract::Char32Imaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT_IMAGINARY
+		template <Bool e> struct Case<e, FloatImaginary> : Mixins::Unqualified<Abstract::FloatImaginary> {};
+#	endif
+
+#	ifdef Z_DOUBLE_IMAGINARY
+		template <Bool e> struct Case<e, DoubleImaginary> : Mixins::Unqualified<Abstract::DoubleImaginary> {};
+#	endif
+
+#	ifdef Z_LDOUBLE_IMAGINARY
+		template <Bool e> struct Case<e, LDoubleImaginary> : Mixins::Unqualified<Abstract::LDoubleImaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT16_IMAGINARY
+		template <Bool e> struct Case<e, Float16Imaginary> : Mixins::Unqualified<Abstract::Float16Imaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT32_IMAGINARY
+		template <Bool e> struct Case<e, Float32Imaginary> : Mixins::Unqualified<Abstract::Float32Imaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT64_IMAGINARY
+		template <Bool e> struct Case<e, Float64Imaginary> : Mixins::Unqualified<Abstract::Float64Imaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT128_IMAGINARY
+		template <Bool e> struct Case<e, Float128Imaginary> : Mixins::Unqualified<Abstract::Float128Imaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT32X_IMAGINARY
+		template <Bool e> struct Case<e, Float32xImaginary> : Mixins::Unqualified<Abstract::Float32xImaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT64X_IMAGINARY
+		template <Bool e> struct Case<e, Float64xImaginary> : Mixins::Unqualified<Abstract::Float64xImaginary> {};
+#	endif
+
+#	ifdef Z_FLOAT128X_IMAGINARY
+		template <Bool e> struct Case<e, Float128xImaginary> : Mixins::Unqualified<Abstract::Float128xImaginary> {};
+#	endif
+
+#	ifdef Z_DECIMAL32_IMAGINARY
+		template <Bool e> struct Case<e, Decimal32Imaginary> : Mixins::Unqualified<Abstract::Decimal32Imaginary> {};
+#	endif
+
+#	ifdef Z_DECIMAL64_IMAGINARY
+		template <Bool e> struct Case<e, Decimal64Imaginary> : Mixins::Unqualified<Abstract::Decimal64Imaginary> {};
+#	endif
+
+#	ifdef Z_DECIMAL128_IMAGINARY
+		template <Bool e> struct Case<e, Decimal128Imaginary> : Mixins::Unqualified<Abstract::Decimal128Imaginary> {};
+#	endif
+
+#	ifdef Z_DECIMAL64X_IMAGINARY
+		template <Bool e> struct Case<e, Decimal64xImaginary> : Mixins::Unqualified<Abstract::Decimal64xImaginary> {};
+#	endif
+
+#	ifdef Z_DECIMAL128X_IMAGINARY
+		template <Bool e> struct Case<e, Decimal128xImaginary> : Mixins::Unqualified<Abstract::Decimal128xImaginary> {};
+#	endif
+
+	// MARK: Imaginary versions of the fixed-width integral fundamental types
+
+#	if defined(Z_UINT8_IMAGINARY) && Z_UINT8_FUNDAMENTAL == Z_FUNDAMENTAL_UINT8
+		template <Bool e> struct Case<e, UInt8Imaginary> : Mixins::Unqualified<Abstract::UInt8Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT8_IMAGINARY) && Z_SINT8_FUNDAMENTAL == Z_FUNDAMENTAL_SINT8
+		template <Bool e> struct Case<e, SInt8Imaginary> : Mixins::Unqualified<Abstract::SInt8Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT16_IMAGINARY) && Z_UINT16_FUNDAMENTAL == Z_FUNDAMENTAL_UINT16
+		template <Bool e> struct Case<e, UInt16Imaginary> : Mixins::Unqualified<Abstract::UInt16Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT16_IMAGINARY) && Z_SINT16_FUNDAMENTAL == Z_FUNDAMENTAL_SINT16
+		template <Bool e> struct Case<e, SInt16Imaginary> : Mixins::Unqualified<Abstract::SInt16Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT24_IMAGINARY) && Z_UINT24_FUNDAMENTAL == Z_FUNDAMENTAL_UINT24
+		template <Bool e> struct Case<e, UInt24Imaginary> : Mixins::Unqualified<Abstract::UInt24Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT24_IMAGINARY) && Z_SINT24_FUNDAMENTAL == Z_FUNDAMENTAL_SINT24
+		template <Bool e> struct Case<e, SInt24Imaginary> : Mixins::Unqualified<Abstract::SInt24Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT32_IMAGINARY) && Z_UINT32_FUNDAMENTAL == Z_FUNDAMENTAL_UINT32
+		template <Bool e> struct Case<e, UInt32Imaginary> : Mixins::Unqualified<Abstract::UInt32Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT32_IMAGINARY) && Z_SINT32_FUNDAMENTAL == Z_FUNDAMENTAL_SINT32
+		template <Bool e> struct Case<e, SInt32Imaginary> : Mixins::Unqualified<Abstract::SInt32Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT40_IMAGINARY) && Z_UINT40_FUNDAMENTAL == Z_FUNDAMENTAL_UINT40
+		template <Bool e> struct Case<e, UInt40Imaginary> : Mixins::Unqualified<Abstract::UInt40Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT40_IMAGINARY) && Z_SINT40_FUNDAMENTAL == Z_FUNDAMENTAL_SINT40
+		template <Bool e> struct Case<e, SInt40Imaginary> : Mixins::Unqualified<Abstract::SInt40Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT48_IMAGINARY) && Z_UINT48_FUNDAMENTAL == Z_FUNDAMENTAL_UINT48
+		template <Bool e> struct Case<e, UInt48Imaginary> : Mixins::Unqualified<Abstract::UInt48Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT48_IMAGINARY) && Z_SINT48_FUNDAMENTAL == Z_FUNDAMENTAL_SINT48
+		template <Bool e> struct Case<e, SInt48Imaginary> : Mixins::Unqualified<Abstract::SInt48Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT56_IMAGINARY) && Z_UINT56_FUNDAMENTAL == Z_FUNDAMENTAL_UINT56
+		template <Bool e> struct Case<e, UInt56Imaginary> : Mixins::Unqualified<Abstract::UInt56Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT56_IMAGINARY) && Z_SINT56_FUNDAMENTAL == Z_FUNDAMENTAL_SINT56
+		template <Bool e> struct Case<e, SInt56Imaginary> : Mixins::Unqualified<Abstract::SInt56Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT64_IMAGINARY) && Z_UINT64_FUNDAMENTAL == Z_FUNDAMENTAL_UINT64
+		template <Bool e> struct Case<e, UInt64Imaginary> : Mixins::Unqualified<Abstract::UInt64Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT64_IMAGINARY) && Z_SINT64_FUNDAMENTAL == Z_FUNDAMENTAL_SINT64
+		template <Bool e> struct Case<e, SInt64Imaginary> : Mixins::Unqualified<Abstract::SInt64Imaginary> {};
+#	endif
+
+#	if defined(Z_UINT128_IMAGINARY) && Z_UINT128_FUNDAMENTAL == Z_FUNDAMENTAL_UINT128
+		template <Bool e> struct Case<e, UInt128Imaginary> : Mixins::Unqualified<Abstract::UInt128Imaginary> {};
+#	endif
+
+#	if defined(Z_SINT128_IMAGINARY) && Z_SINT128_FUNDAMENTAL == Z_FUNDAMENTAL_SINT128
+		template <Bool e> struct Case<e, SInt128Imaginary> : Mixins::Unqualified<Abstract::SInt128Imaginary> {};
+#	endif
+
+	// MARK: Imaginary versions of the fixed-format real fundamental types
+
+#	if defined(Z_BFP16_IMAGINARY) && Z_BFP16_FUNDAMENTAL == Z_FUNDAMENTAL_BFP16
+		template <Bool e> struct Case<e, BFP16Imaginary> : Mixins::Unqualified<Abstract::BFP16Imaginary> {};
+#	endif
+
+#	if defined(Z_BFP32_IMAGINARY) && Z_BFP32_FUNDAMENTAL == Z_FUNDAMENTAL_BFP32
+		template <Bool e> struct Case<e, BFP32Imaginary> : Mixins::Unqualified<Abstract::BFP32Imaginary> {};
+#	endif
+
+#	if defined(Z_BFP64_IMAGINARY) && Z_BFP64_FUNDAMENTAL == Z_FUNDAMENTAL_BFP64
+		template <Bool e> struct Case<e, BFP64Imaginary> : Mixins::Unqualified<Abstract::BFP64Imaginary> {};
+#	endif
+
+#	if defined(Z_BFP128_IMAGINARY) && Z_BFP128_FUNDAMENTAL == Z_FUNDAMENTAL_BFP128
+		template <Bool e> struct Case<e, BFP128Imaginary> : Mixins::Unqualified<Abstract::BFP128Imaginary> {};
+#	endif
+
+#	if defined(Z_DFP32_IMAGINARY) && Z_DFP32_FUNDAMENTAL == Z_FUNDAMENTAL_DFP32
+		template <Bool e> struct Case<e, DFP32Imaginary> : Mixins::Unqualified<Abstract::DFP32Imaginary> {};
+#	endif
+
+#	if defined(Z_DFP64_IMAGINARY) && Z_DFP64_FUNDAMENTAL == Z_FUNDAMENTAL_DFP64
+		template <Bool e> struct Case<e, DFP64Imaginary> : Mixins::Unqualified<Abstract::DFP64Imaginary> {};
+#	endif
+
+#	if defined(Z_DFP128_IMAGINARY) && Z_DFP128_FUNDAMENTAL == Z_FUNDAMENTAL_DFP128
+		template <Bool e> struct Case<e, DFP128Imaginary> : Mixins::Unqualified<Abstract::DFP128Imaginary> {};
+#	endif
+
+#	if defined(Z_X87_DE80_IMAGINARY) && Z_X87_DE80_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE80
+		template <Bool e> struct Case<e, x87DE80Imaginary> : Mixins::Unqualified<Abstract::x87DE80Imaginary> {};
+#	endif
+
+#	if defined(Z_X87_DE96_IMAGINARY) && Z_X87_DE96_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE96
+		template <Bool e> struct Case<e, x87DE96Imaginary> : Mixins::Unqualified<Abstract::x87DE96Imaginary> {};
+#	endif
+
+#	if defined(Z_X87_DE128_IMAGINARY) && Z_X87_DE128_FUNDAMENTAL == Z_FUNDAMENTAL_X87_DE128
+		template <Bool e> struct Case<e, x87DE128Imaginary> : Mixins::Unqualified<Abstract::x87DE128Imaginary> {};
+#	endif
+
+#	if defined(Z_IBM_ED_IMAGINARY) && Z_IBM_ED_FUNDAMENTAL == Z_FUNDAMENTAL_IBM_ED
+		template <Bool e> struct Case<e, IBMEDImaginary> : Mixins::Unqualified<Abstract::IBMEDImaginary> {};
+#	endif
+
+#	if defined(Z_BFLOAT16_IMAGINARY) && Z_BFLOAT16_FUNDAMENTAL == Z_FUNDAMENTAL_BFLOAT16
+		template <Bool e> struct Case<e, BFloat16Imaginary> : Mixins::Unqualified<Abstract::BFloat16Imaginary> {};
 #	endif
 
 	// MARK: - Specializations: Array types
@@ -3083,6 +4104,7 @@ namespace Zeta {
 				is_block_object		      = Type::is_block_object,
 				is_bool			      = Type::is_bool,
 				is_class		      = Type::is_class,
+				is_complex		      = Type::is_complex,
 				is_compound		      = Type::is_compound,
 				is_const		      = Type::is_const,
 				is_const_lvalue		      = Type::is_const_lvalue,
@@ -3103,6 +4125,7 @@ namespace Zeta {
 				is_function_reference	      = Type::is_function_reference,
 				is_function_rvalue_reference  = Type::is_function_rvalue_reference,
 				is_fundamental		      = Type::is_fundamental,
+				is_imaginary		      = Type::is_imaginary,
 				is_indirection		      = Type::is_indirection,
 				is_integer		      = Type::is_integer,
 				is_integral		      = Type::is_integral,
@@ -3273,6 +4296,7 @@ namespace Zeta {
 			typedef typename Type<typename Type::element_type	       >::flow element_type;
 			typedef typename Type<typename Type::indirectee_type	       >::flow indirectee_type;
 			typedef typename Type<typename Type::pointee_type	       >::flow pointee_type;
+			typedef typename Type<typename Type::real_type		       >::flow real_type;
 			typedef typename Type<typename Type::referencee_type	       >::flow referencee_type;
 			typedef typename Type<typename Type::remove_array	       >::flow remove_array;
 			typedef typename Type<typename Type::remove_const	       >::flow remove_const;
@@ -3377,6 +4401,7 @@ namespace Zeta {
 	template <class t> struct TypeIsBlockObject		{enum {value = Type<t>::is_block_object		     };};
 	template <class t> struct TypeIsBool			{enum {value = Type<t>::is_bool			     };};
 	template <class t> struct TypeIsClass			{enum {value = Type<t>::is_class		     };};
+	template <class t> struct TypeIsComplex			{enum {value = Type<t>::is_complex		     };};
 	template <class t> struct TypeIsCompound		{enum {value = Type<t>::is_compound		     };};
 	template <class t> struct TypeIsConst			{enum {value = Type<t>::is_const		     };};
 	template <class t> struct TypeIsConstLValue		{enum {value = Type<t>::is_const_lvalue		     };};
@@ -3390,6 +4415,7 @@ namespace Zeta {
 	template <class t> struct TypeIsDataReference		{enum {value = Type<t>::is_data_reference	     };};
 	template <class t> struct TypeIsDataRValueReference	{enum {value = Type<t>::is_data_rvalue_reference     };};
 	template <class t> struct TypeIsExact			{enum {value = Type<t>::is_exact		     };};
+	template <class t> struct TypeIsImaginary		{enum {value = Type<t>::is_imaginary		     };};
 	template <class t> struct TypeIsIndirection		{enum {value = Type<t>::is_indirection		     };};
 	template <class t> struct TypeIsInteger			{enum {value = Type<t>::is_integer		     };};
 	template <class t> struct TypeIsIntegral		{enum {value = Type<t>::is_integral		     };};
@@ -3638,6 +4664,7 @@ namespace Zeta {
 		Z_z_PROPERTY(Bool,  is_block_object		 )
 		Z_z_PROPERTY(Bool,  is_bool			 )
 		Z_z_PROPERTY(Bool,  is_class			 )
+		Z_z_PROPERTY(Bool,  is_complex			 )
 		Z_z_PROPERTY(Bool,  is_compound			 )
 		Z_z_PROPERTY(Bool,  is_const			 )
 		Z_z_PROPERTY(Bool,  is_const_lvalue		 )
@@ -3651,6 +4678,7 @@ namespace Zeta {
 		Z_z_PROPERTY(Bool,  is_data_reference		 )
 		Z_z_PROPERTY(Bool,  is_data_rvalue_reference	 )
 		Z_z_PROPERTY(Bool,  is_exact			 )
+		Z_z_PROPERTY(Bool,  is_imaginary		 )
 		Z_z_PROPERTY(Bool,  is_indirection		 )
 		Z_z_PROPERTY(Bool,  is_integer			 )
 		Z_z_PROPERTY(Bool,  is_integral			 )
