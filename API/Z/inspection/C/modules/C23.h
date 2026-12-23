@@ -31,4 +31,24 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #define Z_LANGUAGE_HAS_C23_STORAGE_CLASS_THREAD_LOCAL	     1
 #define Z_LANGUAGE_HAS_C23_TYPE_BOOL			     1
 
+#ifdef __STDC_IEC_60559_TYPES__
+#	ifdef __STDC_IEC_60559_BFP__
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT128	 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT128X 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT16	 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT32	 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT32X  1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT64	 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_FLOAT64X  1*/
+#	endif
+
+#	ifdef __STDC_IEC_60559_DFP__
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_DECIMAL128  1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_DECIMAL128X 1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_DECIMAL32   1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_DECIMAL64   1*/
+/*#		define Z_LANGUAGE_HAS_C23_TYPE_DECIMAL64X  1*/
+#	endif
+#endif
+
 #endif /* Z_inspection_C_modules_C23_H */
