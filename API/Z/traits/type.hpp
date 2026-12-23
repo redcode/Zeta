@@ -4296,7 +4296,6 @@ namespace Zeta {
 			typedef typename Type<typename Type::element_type	       >::flow element_type;
 			typedef typename Type<typename Type::indirectee_type	       >::flow indirectee_type;
 			typedef typename Type<typename Type::pointee_type	       >::flow pointee_type;
-			typedef typename Type<typename Type::real_type		       >::flow real_type;
 			typedef typename Type<typename Type::referencee_type	       >::flow referencee_type;
 			typedef typename Type<typename Type::remove_array	       >::flow remove_array;
 			typedef typename Type<typename Type::remove_const	       >::flow remove_const;
