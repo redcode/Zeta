@@ -871,11 +871,6 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			enum {is_trivially_destructible = true};
 #		endif
 
-		//----------------------------------------------.
-		// Unlike the standard C++ library, Z considers |
-		// the following to be "true" for references:	|
-		//----------------------------------------------'
-
 #		if Z_HAS_MEMBER(Type, is_default_constructible)
 			enum {is_default_constructible = true};
 #		endif
@@ -1918,9 +1913,12 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 	// MARK: - Abstract: Reference types
 
-	template <class t> struct Reference : Simple {
-		enum {	is_indirection = true,
-			is_reference   = true
+	template <class t> struct Reference : Storable {
+		enum {	is_indirection		  = true,
+			is_literal		  = true,
+			is_reference		  = true,
+			/*is_simple		  = true,*/
+			is_trivially_destructible = true
 		};
 
 		typedef t indirectee_type;
@@ -2931,14 +2929,16 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 		typedef typename c::pointee_type to_function;
 	};
 
-	template <class c> struct Kind<Reference, c> : StaticallyAllocatable<c> {
+	template <class c> struct Kind<Reference, c> : c {
 		enum {	can_decorate_member_pointer = true,
 			can_decorate_pointer	    = true,
-			can_decorate_reference	    = true
+			can_decorate_reference	    = true,
+			can_form_reference	    = true
 		};
 
 		typedef NaT			     add_const;
 		typedef NaT			     add_const_volatile;
+		typedef typename c::referencee_type& add_lvalue_reference;
 		typedef NaT			     add_volatile;
 		typedef typename c::referencee_type  remove_indirection;
 		typedef typename c::type	     remove_member_pointer;
@@ -2951,7 +2951,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 		typedef NaT			     to_volatile;
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
-			typedef typename c::referencee_type&& to_rvalue_reference;
+			typedef typename c::referencee_type&&		     to_rvalue_reference;
+			typedef typename MaybeStrongRValueReference<c>::type add_rvalue_reference;
 #		endif
 	};
 
