@@ -753,6 +753,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 			};
 #		endif
 
+		enum {size = 0};
+
 		typedef NaT type;
 
 		typedef NaT add_const;
@@ -2783,6 +2785,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 
 	template <class c> struct StaticallyAllocatable : c {
 		enum {can_form_reference = true};
+		enum {size = sizeof(typename c::type)};
 
 		typedef typename MaybeStrongLValueReference<c>::type add_lvalue_reference;
 
@@ -4274,6 +4277,8 @@ namespace Zeta {
 				};
 #			endif
 
+			enum {size = Type::size};
+
 			typedef Type end;
 
 			typedef typename TernaryType<Type::is_valid, flow, NaT>::type if_valid;
@@ -4557,6 +4562,8 @@ namespace Zeta {
 		template <class t> struct TypeIsObjectiveCInstance	  {enum {value = Type<t>::is_objective_c_instance	 };};
 		template <class t> struct TypeIsObjectiveCInstancePointer {enum {value = Type<t>::is_objective_c_instance_pointer};};
 #	endif
+
+	template <class t> struct TypeSize {enum {value = Type<t>::size};};
 
 	template <class t> struct TypeAddConst		      {typedef typename Type<t>::add_const		    type;};
 	template <class t> struct TypeAddConstVolatile	      {typedef typename Type<t>::add_const_volatile	    type;};
