@@ -11,8 +11,9 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 #include <Z/inspection/language.h>
 
-#if	Z_DIALECT_HAS(CPP98, SFINAE)		&& \
-	Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE) && \
+#if	Z_DIALECT_HAS(CPP98, SFINAE)		  && \
+	Z_DIALECT_HAS(CPP11, TYPE_ALIAS_TEMPLATE) && \
+	Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)	  && \
 	Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
 
 #	include <Z/constants/pointer.h>
@@ -40,7 +41,12 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 		template <class r, class... p> class Functor<r(p...)> {
 			private:
-			typedef r (* Call)(const Functor *, typename Type<p>::to_forwardable...);
+			/*-----------------------------------------------------------.
+			| NOTE: to_forwardable<p> instead of Type<p>::to_forwardable |
+			| avoids MSVC C3520 pack expansion in lambda parameters.     |
+			'===========================================================*/
+
+			typedef r (* Call)(const Functor *, to_forwardable<p>...);
 			typedef void (* Destroy)(Functor *);
 			typedef void *(* Clone)(const void *);
 
@@ -68,7 +74,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 							{Block_release(block);}
 #					endif
 
-					Z_INLINE r operator ()(typename Type<p>::to_forwardable... arguments) const
+					Z_INLINE r operator ()(to_forwardable<p>... arguments) const
 						{return block(arguments...);}
 				};
 #			endif
@@ -97,14 +103,14 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 				static Z_INLINE Call function() Z_NOTHROW
 					{
-					return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
+					return [](const Functor *functor, to_forwardable<p>... arguments) -> r
 						{return functor->target.function(arguments...);};
 					}
 
 
 				static Z_INLINE Call object_and_member_function() Z_NOTHROW
 					{
-					return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
+					return [](const Functor *functor, to_forwardable<p>... arguments) -> r
 						{
 						return (functor->target.object_and_member_function.object->*
 							functor->target.object_and_member_function.function)
@@ -116,7 +122,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #				if Z_HAS(ObjectAndSelector)
 					static Z_INLINE Call object_and_selector() Z_NOTHROW
 						{
-						return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
+						return [](const Functor *functor, to_forwardable<p>... arguments) -> r
 							{
 							return (cast<r (*)(id, SEL, p...)>(ObjectiveC::send<r>()))(
 								functor->target.object_and_selector.object,
@@ -130,7 +136,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				template <class l>
 				static Z_INLINE Call lambda() Z_NOTHROW
 					{
-					return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
+					return [](const Functor *functor, to_forwardable<p>... arguments) -> r
 						{return (*static_cast<l *>(functor->target.heap))(arguments...);};
 					}
 
@@ -315,7 +321,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				{return call != Z_NULL;}
 
 
-			Z_INLINE r operator ()(typename Type<p>::to_forwardable... arguments) const
+			Z_INLINE r operator ()(to_forwardable<p>... arguments) const
 				{return call(this, arguments...);}
 
 
