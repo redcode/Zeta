@@ -2114,6 +2114,117 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 #	undef Z_z_COMMON_CONVERSIONS
 #	undef Z_z_REFERENCE_CONVERSIONS
 
+	// MARK: - Abstract: Block object types
+
+#	if Z_DIALECT_HAS(APPLE_C, BLOCK_OBJECT)
+		struct BlockObject : Simple { // TODO: Rename this class.
+			enum {	is_block_object = true,
+				is_scalar       = true
+			};
+
+#			if Z_HAS_MEMBER(Type, is_pod)
+				enum {is_pod = true};
+#			endif
+		};
+
+#		if Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)
+#			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
+				template <zbool x, class r, class... p>
+				struct NonVariadicBlockObject : BlockObject {
+					enum {	arity	    = TypeCount<p...>::value,
+						is_noexcept = x
+					};
+
+					typedef r (^type)(p...) noexcept(x);
+					typedef r return_type;
+
+#					if Z_HAS_MEMBER(Type, parameters)
+						typedef TypeList<p...> parameters;
+#					endif
+
+#					if Z_HAS_MEMBER(Type, parameter)
+						template <zuint index> using parameter = typename TypeListGet<parameters, index>::type;
+#					endif
+				};
+
+				template <zbool x, class r, class... p>
+				struct VariadicBlockObject : BlockObject {
+					enum {	arity	    = TypeCount<p...>::value,
+						is_noexcept = x,
+						is_variadic = true
+					};
+
+					typedef r (^type)(p..., ...) noexcept(x);
+					typedef r return_type;
+
+#					if Z_HAS_MEMBER(Type, parameters)
+						typedef TypeList<p...> parameters;
+#					endif
+
+#					if Z_HAS_MEMBER(Type, parameter)
+						template <zuint index> using parameter = typename TypeListGet<parameters, index>::type;
+#					endif
+				};
+#			else
+				template <class r, class... p>
+				struct NonVariadicBlockObject : BlockObject {
+					enum {arity = TypeCount<p...>::value};
+
+					typedef r (^type)(p...);
+					typedef r return_type;
+
+#					if Z_HAS_MEMBER(Type, parameters)
+						typedef TypeList<p...> parameters;
+#					endif
+
+#					if Z_HAS_MEMBER(Type, parameter)
+						template <zuint index> using parameter = typename TypeListGet<parameters, index>::type;
+#					endif
+				};
+
+				template <class r, class... p>
+				struct VariadicBlockObject : BlockObject {
+					enum {	arity	    = TypeCount<p...>::value,
+						is_variadic = true
+					};
+
+					typedef r (^type)(p..., ...);
+					typedef r return_type;
+
+#					if Z_HAS_MEMBER(Type, parameters)
+						typedef TypeList<p...> parameters;
+#					endif
+
+#					if Z_HAS_MEMBER(Type, parameter)
+						template <zuint index> using parameter = typename TypeListGet<parameters, index>::type;
+#					endif
+				};
+#			endif
+#		else
+#			define Z_z_BLOCK_OBJECT(arity)									    \
+				template <class r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(class p, Z_COMMA)>	    \
+				struct NonVariadicBlockObjectWith##arity##Parameters : BlockObject {			    \
+					enum {Z_PASTE_2(ari,ty) = arity};						    \
+															    \
+					typedef r (^type)(Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA));			    \
+					typedef r return_type;								    \
+				};											    \
+															    \
+				template <class r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(class p, Z_COMMA)>	    \
+				struct VariadicBlockObjectWith##arity##Parameters : BlockObject {			    \
+					enum {	is_variadic = true,							    \
+						Z_PASTE_2(ari,ty) = arity						    \
+					};										    \
+															    \
+					typedef r (^type)(Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA) Z_IF(arity)(Z_COMMA) ...); \
+					typedef r return_type;								    \
+				};
+
+			Z_CALL_WITH_INDEX_FOR_32(Z_z_BLOCK_OBJECT, Z_EMPTY)
+#			undef Z_z_BLOCK_OBJECT
+#		endif
+#	endif
+
 	// MARK: - Abstract: Enumeration, structure, union and Objective-C instance types
 
 	enum {	Enumeration,
@@ -2722,7 +2833,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 	template <class c> struct NeedsStrongObjectOwnership {
 		enum {value =
 #			ifdef Z_z_TYPE_OBJECTIVE_C_ARC
-				c::is_objective_c_object_pointer && !c::is_objective_c_class_pointer
+				c::is_block_object ||
+				(c::is_objective_c_object_pointer && !c::is_objective_c_class_pointer
 
 #				if	Z_COMPILER_HAS_TRAIT(TYPE_IS_CONSTRUCTIBLE) && \
 					Z_HAS_MEMBER(Type, is_objective_c_instance_pointer)
@@ -2742,6 +2854,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 					&& !(	c::is_objective_c_instance_pointer &&
 						Z_COMPILER_TRAIT(TYPE_IS_CONSTRUCTIBLE)(Class, typename c::type))
 #				endif
+				)
 #			else
 				false
 #			endif
@@ -2875,16 +2988,16 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 			can_form_pointer	    = true
 		};
 
-		typedef typename c::type* add_pointer;
+		typedef typename MaybeStrongPointer<c>::type add_pointer;
 		typedef typename c::type  remove_indirection;
 		typedef typename c::type  remove_member_pointer;
 		typedef typename c::type  remove_pointer;
 		typedef typename c::type  remove_reference;
-		typedef typename c::type& to_lvalue_reference;
-		typedef typename c::type* to_pointer;
+		typedef typename MaybeStrongLValueReference<c>::type to_lvalue_reference;
+		typedef typename MaybeStrongPointer<c>::type to_pointer;
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
-			typedef typename c::type&& to_rvalue_reference;
+			typedef typename MaybeStrongRValueReference<c>::type to_rvalue_reference;
 #		endif
 	};
 
@@ -3991,12 +4104,111 @@ namespace Zeta {namespace ZetaDetail {namespace Type {
 
 #	if Z_DIALECT_HAS(APPLE_C, BLOCK_OBJECT)
 #		if Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)
-			template <Bool e, class r, class... p> struct Case<e, r(^)(p...)> : Abstract::Valid {
-				enum {is_block_object = true};
-			};
+#			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
+				template <Bool e, zbool x, class r, class... p>
+				struct Case<e, r(^)(p...) noexcept(x)>
+				: Mixins::Unqualified<Abstract::NonVariadicBlockObject<x, r, p...> > {};
 
+				template <Bool e, zbool x, class r, class... p>
+				struct Case<e, r(^)(p..., ...) noexcept(x)>
+				: Mixins::Unqualified<Abstract::VariadicBlockObject<x, r, p...> > {};
+
+				//-------------------------------------------------------------.
+				// Clang does not match `m c::*` against member pointers to    |
+				// blocks under ARC, so these specialize the block declarator. |
+				//============================================================='
+				template <Bool e, zbool x, class c, class r, class... p>
+				class Case<e, r(^c::*)(p...) noexcept(x)>
+				: public Mixins::Unqualified<Abstract::MemberPointer<
+					r (^c::*)(p...) noexcept(x), c, r (^)(p...) noexcept(x)
+				> > {
+					private:
+					typedef Case<false, r (^)(p...) noexcept(x)> Pointee;
+
+					public:
+					enum {	has_qualified_indirectee   = Pointee::is_qualified,
+						is_member_function_pointer = Pointee::is_function,
+						is_data_member_pointer	   = !is_member_function_pointer
+					};
+
+					enum {indirection_level = Pointee::indirection_level + 1};
+				};
+
+				template <Bool e, zbool x, class c, class r, class... p>
+				class Case<e, r(^c::*)(p..., ...) noexcept(x)>
+				: public Mixins::Unqualified<Abstract::MemberPointer<
+					r (^c::*)(p..., ...) noexcept(x), c, r (^)(p..., ...) noexcept(x)
+				> > {
+					private:
+					typedef Case<false, r (^)(p..., ...) noexcept(x)> Pointee;
+
+					public:
+					enum {	has_qualified_indirectee   = Pointee::is_qualified,
+						is_member_function_pointer = Pointee::is_function,
+						is_data_member_pointer	   = !is_member_function_pointer
+					};
+
+					enum {indirection_level = Pointee::indirection_level + 1};
+				};
+#			else
+				template <Bool e, class r, class... p>
+				struct Case<e, r(^)(p...)>
+				: Mixins::Unqualified<Abstract::NonVariadicBlockObject<r, p...> > {};
+
+				template <Bool e, class r, class... p>
+				struct Case<e, r(^)(p..., ...)>
+				: Mixins::Unqualified<Abstract::VariadicBlockObject<r, p...> > {};
+
+				//-------------------------------------------------------------.
+				// Clang does not match `m c::*` against member pointers to    |
+				// blocks under ARC, so these specialize the block declarator. |
+				//============================================================='
+				template <Bool e, class c, class r, class... p>
+				class Case<e, r(^c::*)(p...)>
+				: public Mixins::Unqualified<Abstract::MemberPointer<r (^c::*)(p...), c, r (^)(p...)> > {
+					private:
+					typedef Case<false, r (^)(p...)> Pointee;
+
+					public:
+					enum {	has_qualified_indirectee   = Pointee::is_qualified,
+						is_member_function_pointer = Pointee::is_function,
+						is_data_member_pointer	   = !is_member_function_pointer
+					};
+
+					enum {indirection_level = Pointee::indirection_level + 1};
+				};
+
+				template <Bool e, class c, class r, class... p>
+				class Case<e, r(^c::*)(p..., ...)>
+				: public Mixins::Unqualified<Abstract::MemberPointer<r (^c::*)(p..., ...), c, r (^)(p..., ...)> > {
+					private:
+					typedef Case<false, r (^)(p..., ...)> Pointee;
+
+					public:
+					enum {	has_qualified_indirectee   = Pointee::is_qualified,
+						is_member_function_pointer = Pointee::is_function,
+						is_data_member_pointer	   = !is_member_function_pointer
+					};
+
+					enum {indirection_level = Pointee::indirection_level + 1};
+				};
+#			endif
 #		else
-			// TODO
+#			define Z_z_BLOCK_SPECIALIZATION_PAIR(arity)							     \
+				template <Bool e, class r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(class p, Z_COMMA)> \
+				struct Case<e, r(^)(Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA))>				     \
+				: Mixins::Unqualified<Abstract::NonVariadicBlockObjectWith##arity##Parameters<		     \
+					r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA)			     \
+				> > {};											     \
+															     \
+				template <Bool e, class r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(class p, Z_COMMA)> \
+				struct Case<e, r(^)(Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA) Z_IF(arity)(Z_COMMA) ...)>	     \
+				: Mixins::Unqualified<Abstract::VariadicBlockObjectWith##arity##Parameters<		     \
+					r Z_IF(arity)(Z_COMMA) Z_APPEND_INDEX_FOR_##arity(p, Z_COMMA)			     \
+				> > {};
+
+			Z_CALL_WITH_INDEX_FOR_32(Z_z_BLOCK_SPECIALIZATION_PAIR, Z_EMPTY)
+#			undef Z_z_BLOCK_SPECIALIZATION_PAIR
 #		endif
 #	endif
 
