@@ -16,6 +16,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 	Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE)	  && \
 	Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
 
+#	include <Z/classes/OpaqueMemberFunctionPointer.hpp>
 #	include <Z/constants/pointer.h>
 #	include <Z/traits/type.hpp>
 
@@ -81,8 +82,9 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 			union {	r (* function)(p...);
 
-				struct {r (NaT::* function)(p...);
-					NaT *object;
+				struct {
+					Zeta::OpaqueMemberFunctionPointer function;
+					void *object;
 				} object_and_member_function;
 
 #				if Z_HAS(ObjectAndSelector)
@@ -98,6 +100,21 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				void *heap;
 			} target;
 
+
+			template <class o, class m>
+			static r call_member_function(const Functor *functor, to_forwardable<p>... arguments)
+				{
+				typedef typename TernaryType<
+					Type<o>::is_void, typename Type<m>::class_type, typename Type<o>::to_unqualified
+				>::type Object;
+
+				return (static_cast<Object *>(
+					functor->target.object_and_member_function.object)->*static_cast<m>(
+					functor->target.object_and_member_function.function))
+						(arguments...);
+				}
+
+
 			struct Callers {
 
 
@@ -105,17 +122,6 @@ Released under the terms of the GNU Lesser General Public License v3. */
 					{
 					return [](const Functor *functor, to_forwardable<p>... arguments) -> r
 						{return functor->target.function(arguments...);};
-					}
-
-
-				static Z_INLINE Call object_and_member_function() Z_NOTHROW
-					{
-					return [](const Functor *functor, to_forwardable<p>... arguments) -> r
-						{
-						return (functor->target.object_and_member_function.object->*
-							functor->target.object_and_member_function.function)
-								(arguments...);
-						};
 					}
 
 
@@ -156,6 +162,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 						{return new l(*static_cast<const l *>(source));};
 					}
 
+
 			};
 
 
@@ -171,6 +178,21 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 			public:
+
+			template <class o, class m>
+			Z_INLINE static Functor from_member_function(o *object,
+				const Zeta::OpaqueMemberFunctionPointer &function) Z_NOTHROW
+				{
+				Functor functor;
+
+				functor.call = &Functor::template call_member_function<o, m>;
+				functor.target.object_and_member_function.function = function;
+				functor.target.object_and_member_function.object =
+					const_cast<typename Type<o>::to_unqualified *>(object);
+
+				return functor;
+				}
+
 
 			Z_CT(CPP11) Functor() Z_NOTHROW
 			: call(Z_NULL), destroy(Z_NULL), clone(Z_NULL) {}
@@ -202,10 +224,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(o *object, m function) Z_NOTHROW
-			: call(function ? Callers::object_and_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? &Functor::template call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
-				target.object_and_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
-				target.object_and_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(object));
+				target.object_and_member_function.function = function;
+				target.object_and_member_function.object   = const_cast<typename Type<o>::to_unqualified *>(object);
 				}
 
 
@@ -215,10 +237,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(const o &object, m function) Z_NOTHROW
-			: call(function ? Callers::object_and_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? &Functor::template call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
-				target.object_and_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
-				target.object_and_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(&object));
+				target.object_and_member_function.function = function;
+				target.object_and_member_function.object   = const_cast<typename Type<o>::to_unqualified *>(&object);
 				}
 
 

@@ -70,6 +70,35 @@ struct FunctionObject {
 		{return &call;}
 };
 
+struct Left {
+	int left;
+
+	Left(int left = 0)
+	: left(left) {}
+
+	int get_left()
+		{return left;}
+
+	void set_left(int value)
+		{left = value;}
+};
+
+struct Mixed : Counter, Left {
+	Mixed(int counter = 0, int left = 0)
+	: Counter(counter), Left(left) {}
+
+	virtual int virtual_value()
+		{return value + left;}
+};
+
+struct MixedDerived : Mixed {
+	MixedDerived(int counter = 0, int left = 0)
+	: Mixed(counter, left) {}
+
+	int virtual_value()
+		{return value * 10 + left;}
+};
+
 static int add(int a, int b)
 	{return a + b;}
 
@@ -171,6 +200,29 @@ int main()
 	const Counter const_counter(9);
 	Functor<int()> const_counter_get(const_counter, &Counter::get);
 	CHECK(const_counter_get() == 9);
+
+	// Multiple inheritance and virtual member functions.
+	Mixed mixed(3, 4);
+	int (Mixed::* get_left)() = static_cast<int (Mixed::*)()>(&Left::get_left);
+	int (Mixed::* virtual_value)() = static_cast<int (Mixed::*)()>(&Mixed::virtual_value);
+
+	Functor<int()> mixed_get_left(mixed, get_left);
+	Functor<int()> mixed_virtual_value(mixed, virtual_value);
+
+	CHECK(mixed_get_left());
+	CHECK(mixed_get_left() == 4);
+	CHECK(mixed_virtual_value());
+	CHECK(mixed_virtual_value() == 7);
+
+	MixedDerived mixed_derived(3, 4);
+	Functor<int()> derived_virtual_value(mixed_derived, virtual_value);
+	CHECK(derived_virtual_value() == 34);
+
+	Zeta::OpaqueMemberFunctionPointer opaque_get_left(get_left);
+	Functor<int()> direct_get_left = Functor<int()>::from_member_function<
+		Mixed, int (Mixed::*)()>(&mixed, opaque_get_left);
+	CHECK(direct_get_left());
+	CHECK(direct_get_left() == 4);
 
 	// Return by value and class arguments.
 	Functor<Result(int, double)> result_functor(
