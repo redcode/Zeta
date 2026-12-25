@@ -9,11 +9,27 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #ifndef Z_classes_Functor_HPP
 #define Z_classes_Functor_HPP
 
-#include <Z/classes/ObjectMemberFunction.hpp>
+#include <Z/inspection/language.h>
 
-#if Z_HAS(ObjectMemberFunction)
+#if	Z_DIALECT_HAS(CPP98, SFINAE)		&& \
+	Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE) && \
+	Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
+
+#	include <Z/constants/pointer.h>
+#	include <Z/traits/type.hpp>
+
+#	if Z_DIALECT_HAS(APPLE_C, BLOCK_OBJECT)
+#		include <Block.h>
+#	endif
+
+#	if Z_LANGUAGE_INCLUDES(OBJECTIVE_CPP) && defined(__has_feature)
+#		if __has_feature(objc_arc)
+#			define Z_z_FUNCTOR_OBJECTIVE_C_ARC 1
+#		endif
+#	endif
+
 #	ifdef Z_WITH_OBJECTIVE_C_RUNTIME
-#		include <Z/classes/ObjectSelector.hpp>
+#		include <Z/classes/ObjectAndSelector.hpp>
 #		include <Z/traits/casting.hpp>
 #	endif
 
@@ -32,16 +48,45 @@ Released under the terms of the GNU Lesser General Public License v3. */
 			Destroy destroy;
 			Clone	clone;
 
+#			if Z_DIALECT_HAS(APPLE_C, BLOCK_OBJECT)
+				typedef r (^ Block)(p...);
+
+				struct BlockHolder {
+					Block block;
+
+#					ifdef Z_z_FUNCTOR_OBJECTIVE_C_ARC
+						Z_INLINE explicit BlockHolder(Block block_)
+						: block(block_) {}
+#					else
+						Z_INLINE explicit BlockHolder(Block block_)
+						: block(Block_copy(block_)) {}
+
+						Z_INLINE BlockHolder(const BlockHolder &other)
+						: block(Block_copy(other.block)) {}
+
+						Z_INLINE ~BlockHolder()
+							{Block_release(block);}
+#					endif
+
+					Z_INLINE r operator ()(typename Type<p>::to_forwardable... arguments) const
+						{return block(arguments...);}
+				};
+#			endif
+
 			union {	r (* function)(p...);
 
 				struct {r (NaT::* function)(p...);
 					NaT *object;
-				} object_member_function;
+				} object_and_member_function;
 
-#				if Z_HAS(ObjectSelector)
+#				if Z_HAS(ObjectAndSelector)
 					struct {SEL selector;
-						id  object;
-					} object_selector;
+#					ifdef Z_z_FUNCTOR_OBJECTIVE_C_ARC
+						__unsafe_unretained id object;
+#					else
+						id object;
+#					endif
+					} object_and_selector;
 #				endif
 
 				void *heap;
@@ -57,25 +102,25 @@ Released under the terms of the GNU Lesser General Public License v3. */
 					}
 
 
-				static Z_INLINE Call object_member_function() Z_NOTHROW
+				static Z_INLINE Call object_and_member_function() Z_NOTHROW
 					{
 					return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
 						{
-						return (functor->target.object_member_function.object->*
-							functor->target.object_member_function.function)
+						return (functor->target.object_and_member_function.object->*
+							functor->target.object_and_member_function.function)
 								(arguments...);
 						};
 					}
 
 
-#				if Z_HAS(ObjectSelector)
-					static Z_INLINE Call object_selector() Z_NOTHROW
+#				if Z_HAS(ObjectAndSelector)
+					static Z_INLINE Call object_and_selector() Z_NOTHROW
 						{
-						return [](const Functor *functor, typename Type<p>::to_forwardable... arguments)
+						return [](const Functor *functor, typename Type<p>::to_forwardable... arguments) -> r
 							{
 							return (cast<r (*)(id, SEL, p...)>(ObjectiveC::send<r>()))(
-								functor->target.object_selector.object,
-								functor->target.object_selector.selector,
+								functor->target.object_and_selector.object,
+								functor->target.object_and_selector.selector,
 								arguments...);
 							};
 						}
@@ -108,6 +153,17 @@ Released under the terms of the GNU Lesser General Public License v3. */
 			};
 
 
+#			if Z_HAS(TypeIsConvertible)
+				template <class t> struct IsConvertibleToFunctionPointer {
+					enum {value = TypeIsConvertible<t, r(*)(p...)>::value};
+				};
+#			else
+				template <class t> struct IsConvertibleToFunctionPointer {
+					enum {value = false};
+				};
+#			endif
+
+
 			public:
 
 			Z_CT(CPP11) Functor() Z_NOTHROW
@@ -125,16 +181,25 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				{target.function = function;}
 
 
+#			if Z_DIALECT_HAS(APPLE_C, BLOCK_OBJECT)
+				Z_INLINE Functor(r (^block)(p...))
+				:	call   (block ? Callers::template lambda	<BlockHolder>() : Z_NULL),
+					destroy(block ? Callers::template lambda_destroy<BlockHolder>() : Z_NULL),
+					clone  (block ? Callers::template lambda_clone  <BlockHolder>() : Z_NULL)
+					{target.heap = block ? new BlockHolder(block) : Z_NULL;}
+#			endif
+
+
 			template <class o, class m, class e = typename TypeIf<
 				(Type<o>::is_void || Type<o>::is_class) &&
 				Type<m>::is_member_function_pointer	&&
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(o *object, m function) Z_NOTHROW
-			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? Callers::object_and_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
-				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
-				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(object));
+				target.object_and_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
+				target.object_and_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(object));
 				}
 
 
@@ -144,60 +209,52 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(const o &object, m function) Z_NOTHROW
-			: call(function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? Callers::object_and_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
-				target.object_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
-				target.object_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(&object));
-				}
-
-
-			Z_INLINE Functor(const ObjectMemberFunction<r(p...)> &object_member_function) Z_NOTHROW
-			: call(object_member_function.function ? Callers::object_member_function() : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
-				{
-				target.object_member_function.function = object_member_function.function;
-				target.object_member_function.object   = object_member_function.object;
+				target.object_and_member_function.function = reinterpret_cast<r (NaT::*)(p...)>(function);
+				target.object_and_member_function.object   = reinterpret_cast<NaT *>(const_cast<typename Type<o>::to_unqualified *>(&object));
 				}
 
 
 #			if Z_HAS(TypeIsConvertible)
 				template <class o, class e = typename TypeIf<
 					Type<o>::is_class &&
-					TypeIsConvertible<o, r(*)(p...)>::value
+					IsConvertibleToFunctionPointer<o>::value
 				>::type>
 				Z_INLINE Functor(const o &object) Z_NOTHROW
 				: call(Callers::function()), destroy(Z_NULL), clone(Z_NULL)
 					{target.function = (r(*)(p...))object;} // TODO: cast
-
-
-#				if Z_HAS(TypeIsCallable)
-					template <class l, bool = true, class e = typename TypeIf<
-						Type<l>::is_class		  &&
-						TypeIsCallable<l, r(p...)>::value &&
-						!TypeIsConvertible<l, r(*)(p...)>::value
-					>::type>
-					Z_INLINE Functor(const l &lambda) Z_NOTHROW
-					:	call   (Callers::template lambda	<l>()),
-						destroy(Callers::template lambda_destroy<l>()),
-						clone  (Callers::template lambda_clone	<l>())
-						{target.heap = new l(lambda);}
-#				endif
 #			endif
 
 
-#			if Z_HAS(ObjectSelector)
+#			if Z_HAS(TypeIsCallable)
+				template <class l, bool = true, class e = typename TypeIf<
+					Type<l>::is_class		  &&
+					TypeIsCallable<l, r(p...)>::value &&
+					!IsConvertibleToFunctionPointer<l>::value
+				>::type>
+				Z_INLINE Functor(const l &lambda) Z_NOTHROW
+				:	call   (Callers::template lambda	<l>()),
+					destroy(Callers::template lambda_destroy<l>()),
+					clone  (Callers::template lambda_clone	<l>())
+					{target.heap = new l(lambda);}
+#			endif
+
+
+#			if Z_HAS(ObjectAndSelector)
 				Z_INLINE Functor(id object, SEL selector) Z_NOTHROW
-				: call(Callers::object_selector()), destroy(Z_NULL), clone(Z_NULL)
+				: call(Callers::object_and_selector()), destroy(Z_NULL), clone(Z_NULL)
 					{
-					target.object_selector.selector = selector;
-					target.object_selector.object	= object;
+					target.object_and_selector.selector = selector;
+					target.object_and_selector.object   = object;
 					}
 
 
-				Z_INLINE Functor(const ObjectSelector<r(p...)> &object_selector) Z_NOTHROW
-				: call(Callers::object_selector()), destroy(Z_NULL), clone(Z_NULL)
+				Z_INLINE Functor(const ObjectAndSelector<r(p...)> &object_and_selector) Z_NOTHROW
+				: call(Callers::object_and_selector()), destroy(Z_NULL), clone(Z_NULL)
 					{
-					target.object_selector.selector = object_selector.selector;
-					target.object_selector.object	= object_selector.object;
+					target.object_and_selector.selector = object_and_selector.selector;
+					target.object_and_selector.object   = object_and_selector.object;
 					}
 #			endif
 
@@ -264,6 +321,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 		};
 	}
+
+#	undef Z_z_FUNCTOR_OBJECTIVE_C_ARC
 #endif
 
 #endif // Z_classes_Functor_HPP

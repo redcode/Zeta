@@ -15,6 +15,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 	Z_DIALECT_HAS(CPP11, VARIADIC_TEMPLATE) && \
 	Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
 
+#	include <Z/constants/pointer.h>
 #	include <Z/traits/type.hpp>
 #	include <Z/functions/Objective-C.hpp>
 
@@ -36,7 +37,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 			Z_INLINE Selector()
-				Z_DEFAULTED({})
+			: selector(Z_NULL) {}
 
 
 			Z_INLINE Selector(SEL selector_)
@@ -47,24 +48,34 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				{return selector;}
 
 
-			Z_INLINE r operator ()(id object, typename Type<p>::to_forwardable... arguments) const Z_NOTHROW
+			Z_INLINE r operator ()(id object, typename Type<p>::to_forwardable... arguments) const
 				{
 				return (Send(ObjectiveC::send<r>()))
 					(object, selector, arguments...);
 				}
 
 
-			Z_INLINE r super(id object, typename Type<p>::to_forwardable... arguments) const Z_NOTHROW
+			// Looks up the selector in the superclass of the receiver's dynamic
+			// class (object_getClass), not in the superclass of a lexically
+			// enclosing class. Use the objc_super overload for lexical super
+			// semantics. A nil receiver returns a zero-initialized result.
+			Z_INLINE r super(id object, typename Type<p>::to_forwardable... arguments) const
 				{
-				objc_super object_super = {object, class_getSuperclass(object_getClass(object))};
+				if (!object) return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+				Class superclass = class_getSuperclass(object_getClass(object));
+				if (!superclass) return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+				objc_super object_super = {object, superclass};
 
 				return (SendSuper(ObjectiveC::send_super<r>()))
 					(&object_super, selector, arguments...);
 				}
 
 
-			Z_INLINE r super(const objc_super &object_super, typename Type<p>::to_forwardable... arguments) const Z_NOTHROW
+			Z_INLINE r super(const objc_super &object_super, typename Type<p>::to_forwardable... arguments) const
 				{
+				if (!object_super.receiver || !object_super.super_class)
+					return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+
 				return (SendSuper(ObjectiveC::send_super<r>()))
 					(const_cast<objc_super *>(&object_super), selector, arguments...);
 				}
@@ -82,7 +93,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 				Z_INLINE Selector()
-					Z_DEFAULTED({})
+				: selector(Z_NULL) {}
 
 
 				Z_INLINE Selector(SEL selector)
@@ -94,17 +105,26 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 				template <class... pp>
-				Z_INLINE r operator ()(id object, pp&&... arguments) const Z_NOTHROW
+				Z_INLINE r operator ()(id object, pp&&... arguments) const
 					{
 					return (Send(ObjectiveC::send<r>()))
 						(object, selector, forwardable<pp>(arguments)...);
 					}
 
 
+				// Looks up the selector in the superclass of the receiver's dynamic
+				// class (`object_getClass`), not in the superclass of a lexically
+				// enclosing class. Use the `objc_super` overload for lexical super
+				// semantics. A nil receiver returns a zero-initialized result.
 				template <class... pp>
-				Z_INLINE r super(id object, pp&&... arguments) const Z_NOTHROW
+				Z_INLINE r super(id object, pp&&... arguments) const
 					{
-					objc_super object_super = {object, class_getSuperclass(object_getClass(object))};
+					if (!object) return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+
+					Class superclass = class_getSuperclass(object_getClass(object));
+					if (!superclass) return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+
+					objc_super object_super = {object, superclass};
 
 					return (SendSuper(ObjectiveC::send_super<r>()))
 						(&object_super, selector, forwardable<pp>(arguments)...);
@@ -112,8 +132,11 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 
 				template <class... pp>
-				Z_INLINE r super(const objc_super &object_super, pp&&... arguments) const Z_NOTHROW
+				Z_INLINE r super(const objc_super &object_super, pp&&... arguments) const
 					{
+					if (!object_super.receiver || !object_super.super_class)
+						return ZetaDetail::ObjectiveC::ZeroReturn<r>::get();
+
 					return (SendSuper(ObjectiveC::send_super<r>()))
 						(const_cast<objc_super *>(&object_super), selector, forwardable<pp>(arguments)...);
 					}
