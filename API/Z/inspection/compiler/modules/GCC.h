@@ -1170,7 +1170,11 @@ Released under the terms of the GNU Lesser General Public License v3. */
 /*#define Z_COMPILER_TRAIT_TYPE_IS_COMPOUND(T)*/
 /*#define Z_COMPILER_TRAIT_TYPE_IS_CONST(T)*/
 /*#define Z_COMPILER_TRAIT_TYPE_IS_CONSTRUCTIBLE(T, ...)*/
-/*#define Z_COMPILER_TRAIT_TYPE_IS_CONVERTIBLE(T, to_type)*/
+
+#if Z_COMPILER_VERSION >= Z_VERSION(13, 0, 0)
+#	define Z_COMPILER_TRAIT_TYPE_IS_CONVERTIBLE __is_convertible
+#endif
+
 /*#define Z_COMPILER_TRAIT_TYPE_IS_DATA_MEMBER_POINTER(T)*/
 /*#define Z_COMPILER_TRAIT_TYPE_IS_DESTRUCTIBLE(T)*/
 #define Z_COMPILER_TRAIT_TYPE_IS_EMPTY __is_empty
