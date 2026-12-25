@@ -155,10 +155,6 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_HAS_TypeIsBase 1
 #endif
 
-#if Z_COMPILER_HAS_TRAIT(TYPE_IS_CONVERTIBLE)
-#	define Z_HAS_TypeIsConvertible 1
-#endif
-
 #if Z_COMPILER_HAS_TRAIT(TYPE_IS_EMPTY)
 #	define Z_HAS_TypeIsEmpty	  1
 #	define Z_HAS_Type_MEMBER_is_empty 1
@@ -239,6 +235,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 #if Z_COMPILER_HAS_TRAIT(TYPE_IS_COMPLETE) || Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE)
 #	define Z_HAS_TypeIsComplete 1
+#endif
+
+#if Z_COMPILER_HAS_TRAIT(TYPE_IS_CONVERTIBLE) || Z_DIALECT_HAS(CPP11, EXPRESSION_SFINAE)
+#	define Z_HAS_TypeIsConvertible 1
 #endif
 
 #if	Z_COMPILER_HAS_TRAIT(TYPE_IS_DEFAULT_CONSTRUCTIBLE) || \
@@ -423,6 +423,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 namespace Zeta {
 
+	template <class t> struct Type;
+
 	template <class a, class b> struct TypeIsSame : False {};
 
 	template <class t> struct TypeIsSame<t, t> : True {};
@@ -487,9 +489,31 @@ namespace Zeta {
 #	endif
 
 #	if Z_HAS(TypeIsConvertible)
-		template <class t, class to_type> struct TypeIsConvertible {
-			enum {value = Z_COMPILER_TRAIT(TYPE_IS_CONVERTIBLE)(t, to_type)};
-		};
+#		if Z_COMPILER_HAS_TRAIT(TYPE_IS_CONVERTIBLE)
+			template <class t, class to_type> struct TypeIsConvertible {
+				enum {value = Z_COMPILER_TRAIT(TYPE_IS_CONVERTIBLE)(t, to_type)};
+			};
+#		else
+			/* TODO: Study adding support for C++98/03 */
+			template <class t, class to_type, Bool = Type<t>::is_void || Type<to_type>::is_function || Type<to_type>::is_array>
+			class TypeIsConvertible {
+				public: enum {value = Type<to_type>::is_void};
+			};
+
+			template <class t, class to_type>
+			class TypeIsConvertible<t, to_type, false> {
+				private:
+				template <class x> static void test(x);
+
+				template <class f, class x, class = decltype(test<x>(fake<f &&>()))>
+				static True check(int);
+
+				template <class, class> static False check(...);
+
+				public:
+				enum {value = TypeIsSame<decltype(check<t, to_type>(0)), True>::value};
+			};
+#		endif
 #	endif
 
 #	if Z_HAS(TypeIsConstructible)
