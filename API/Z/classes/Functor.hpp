@@ -82,9 +82,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 			union {	r (* function)(p...);
 
-				struct {
-					Zeta::OpaqueMemberFunctionPointer function;
-					void *object;
+				struct {OpaqueMemberFunctionPointer function;
+					void*			    object;
 				} object_and_member_function;
 
 #				if Z_HAS(ObjectAndSelector)
@@ -179,16 +178,20 @@ Released under the terms of the GNU Lesser General Public License v3. */
 
 			public:
 
-			template <class o, class m>
-			Z_INLINE static Functor from_member_function(o *object,
-				const Zeta::OpaqueMemberFunctionPointer &function) Z_NOTHROW
+			template <class o, class m, class b = o>
+			Z_INLINE static Functor from_member_function(
+				const b*			   object,
+				const OpaqueMemberFunctionPointer& function
+			) Z_NOTHROW
 				{
 				Functor functor;
 
-				functor.call = &Functor::template call_member_function<o, m>;
+				functor.call = &call_member_function<o, m>;
 				functor.target.object_and_member_function.function = function;
+
 				functor.target.object_and_member_function.object =
-					const_cast<typename Type<o>::to_unqualified *>(object);
+					const_cast<typename Type<o>::to_unqualified *>(
+						static_cast<o *>(const_cast<b *>(object)));
 
 				return functor;
 				}
@@ -224,11 +227,26 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(o *object, m function) Z_NOTHROW
-			: call(function ? &Functor::template call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? &call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
 				target.object_and_member_function.function = function;
 				target.object_and_member_function.object   = const_cast<typename Type<o>::to_unqualified *>(object);
 				}
+
+
+#			ifdef Z_NULLPTR
+				template <class m, class e = typename TypeIf<
+					Type<m>::is_member_function_pointer &&
+					TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
+				>::type>
+				Z_INLINE Functor(NullPtr, m function) Z_NOTHROW
+				:	call(function ? &call_member_function<typename Type<m>::class_type, m> : Z_NULL),
+					destroy(Z_NULL), clone(Z_NULL)
+					{
+					target.object_and_member_function.function = function;
+					target.object_and_member_function.object   = Z_NULL;
+					}
+#			endif
 
 
 			template <class o, class m, class e = typename TypeIf<
@@ -237,7 +255,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				TypeIsSame<typename Type<m>::flow::to_function::end::to_unqualified, r(p...)>::value
 			>::type>
 			Z_INLINE Functor(const o &object, m function) Z_NOTHROW
-			: call(function ? &Functor::template call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
+			: call(function ? &call_member_function<o, m> : Z_NULL), destroy(Z_NULL), clone(Z_NULL)
 				{
 				target.object_and_member_function.function = function;
 				target.object_and_member_function.object   = const_cast<typename Type<o>::to_unqualified *>(&object);
@@ -251,7 +269,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 				>::type>
 				Z_INLINE Functor(const o &object) Z_NOTHROW
 				: call(Callers::function()), destroy(Z_NULL), clone(Z_NULL)
-					{target.function = (r(*)(p...))object;} // TODO: cast
+					{target.function = static_cast<r (*)(p...)>(object);}
 #			endif
 
 

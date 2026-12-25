@@ -201,6 +201,19 @@ int main()
 	Functor<int()> const_counter_get(const_counter, &Counter::get);
 	CHECK(const_counter_get() == 9);
 
+	// Null objects with member function pointers.
+	Functor<int()> typed_null_counter(static_cast<Counter *>(nullptr), &Counter::get);
+	Functor<int()> null_counter(nullptr, &Counter::get);
+	Functor<int()> null_const_counter(
+		nullptr, static_cast<int (Counter::*)() const>(&Counter::get));
+	Functor<int()> null_counter_null_method(
+		nullptr, static_cast<int (Counter::*)()>(nullptr));
+
+	CHECK(typed_null_counter);
+	CHECK(null_counter);
+	CHECK(null_const_counter);
+	CHECK(!null_counter_null_method);
+
 	// Multiple inheritance and virtual member functions.
 	Mixed mixed(3, 4);
 	int (Mixed::* get_left)() = static_cast<int (Mixed::*)()>(&Left::get_left);
