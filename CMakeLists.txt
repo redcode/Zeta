@@ -35,6 +35,11 @@ endif()
 
 unset(_)
 
+if(	DEFINED Zeta_WITH_TESTS AND Zeta_WITH_TESTS AND APPLE AND
+	CMAKE_VERSION VERSION_GREATER_EQUAL 3.16)
+	enable_language(OBJCXX)
+endif()
+
 execute_process(
 	COMMAND ${CMAKE_COMMAND} -E echo
 		"${PROJECT_NAME} v${PROJECT_VERSION}")
@@ -154,10 +159,17 @@ if(${PROJECT_NAME}_WITH_TESTS)
 
 	file(	GLOB _test_sources
 		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.c"
-		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.cpp")
+		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.cpp"
+		"${CMAKE_CURRENT_SOURCE_DIR}/sources/test-*.mm")
 
 	foreach(_test_source IN LISTS _test_sources)
-		if(_test_source MATCHES "\\.cpp$")
+		if(_test_source MATCHES "\\.mm$")
+			if(NOT CMAKE_OBJCXX_COMPILER_LOADED)
+				continue()
+			endif()
+
+			set(_test_language OBJCXX)
+		elseif(_test_source MATCHES "\\.cpp$")
 			set(_test_language CXX)
 		elseif(_test_source MATCHES "\\.c$")
 			set(_test_language C)
@@ -223,6 +235,22 @@ if(${PROJECT_NAME}_WITH_TESTS)
 				${_test_language}_STANDARD_REQUIRED YES
 				${_test_language}_EXTENSIONS NO)
 
+			set(_test_compiler_id "${CMAKE_${_test_language}_COMPILER_ID}")
+
+			if(	_test_compiler_id STREQUAL "MSVC" OR
+				CMAKE_${_test_language}_SIMULATE_ID STREQUAL "MSVC"
+			)
+				target_compile_options(${_test_target} PRIVATE "/W4")
+
+				if(NOT _test_language STREQUAL "C")
+					target_compile_options(${_test_target} PRIVATE "/permissive-")
+				endif()
+
+			elseif(_test_compiler_id MATCHES "^(GNU|Clang|AppleClang)$")
+				target_compile_options(
+					${_test_target} PRIVATE "-Wall" "-Wextra" "-pedantic")
+			endif()
+
 			if(	_test_language STREQUAL "CXX"				 AND
 				_test_standard STREQUAL "03"				 AND
 				CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND
@@ -232,6 +260,11 @@ if(${PROJECT_NAME}_WITH_TESTS)
 			endif()
 
 			target_link_libraries(${_test_target} PRIVATE ${PROJECT_NAME})
+
+			if(_test_language STREQUAL "OBJCXX")
+				target_compile_options(${_test_target} PRIVATE "-fobjc-arc" "-fobjc-exceptions")
+				target_link_libraries(${_test_target} PRIVATE "-framework Foundation")
+			endif()
 
 			if(NOT _test_title)
 				set(_test_run_name "${_test_target}")
@@ -248,6 +281,7 @@ if(${PROJECT_NAME}_WITH_TESTS)
 		endforeach()
 
 		unset(_test_cmake_standard )
+		unset(_test_compiler_id    )
 		unset(_test_standards	   )
 		unset(_test_standard	   )
 		unset(_test_standard_token )
