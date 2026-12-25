@@ -114,10 +114,8 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 #	define Z_HAS_TypeIsNoexcept		 1
 #	define Z_HAS_TypeAddNoexcept		 1
-#	define Z_HAS_TypeRemoveNoexcept		 1
 #	define Z_HAS_Type_MEMBER_is_noexcept	 1
 #	define Z_HAS_Type_MEMBER_add_noexcept	 1
-#	define Z_HAS_Type_MEMBER_remove_noexcept 1
 #endif
 
 #if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
@@ -364,6 +362,7 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #	define Z_HAS_type_remove_const_volatile_this 1
 #	define Z_HAS_type_remove_indirection	     1
 #	define Z_HAS_type_remove_member_pointer	     1
+#	define Z_HAS_type_remove_remove_noexcept     1
 #	define Z_HAS_type_remove_pointer	     1
 #	define Z_HAS_type_remove_reference	     1
 #	define Z_HAS_type_remove_this		     1
@@ -401,6 +400,10 @@ Released under the terms of the GNU Lesser General Public License v3. */
 #		define Z_HAS_type_to_rvalue		    1
 #		define Z_HAS_type_to_volatile_lvalue	    1
 #		define Z_HAS_type_to_volatile_rvalue	    1
+#	endif
+
+#	if Z_HAS_MEMBER(Type, add_noexcept)
+#		define Z_HAS_type_add_noexcept 1
 #	endif
 
 #	if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
@@ -798,6 +801,7 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 		typedef NaT remove_const_volatile_this;
 		typedef NaT remove_indirection;
 		typedef NaT remove_member_pointer;
+		typedef NaT remove_noexcept;
 		typedef NaT remove_pointer;
 		typedef NaT remove_reference;
 		typedef NaT remove_this;
@@ -839,15 +843,11 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Abstract {
 
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 			typedef NaT add_noexcept;
-			typedef NaT remove_noexcept;
 #		endif
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
 			typedef NaT add_rvalue_reference;
 			typedef NaT to_rvalue_reference;
-#		endif
-
-#		if Z_HAS_MEMBER(Type, remove_noexcept)
 #		endif
 
 #		if Z_HAS_MEMBER(Type, parameters)
@@ -2535,6 +2535,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 			typedef typename Abstract::Function<true,  typename c::type>::to_unqualified add_noexcept;
 			typedef typename Abstract::Function<false, typename c::type>::to_unqualified remove_noexcept;
+#		else
+			typedef typename c::to_unqualified remove_noexcept;
 #		endif
 	};
 
@@ -2563,6 +2565,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 			typedef typename Abstract::Function<true,  typename c::type>::to_const add_noexcept;
 			typedef typename Abstract::Function<false, typename c::type>::to_const remove_noexcept;
+#		else
+			typedef typename c::to_const remove_noexcept;
 #		endif
 	};
 
@@ -2587,6 +2591,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 			typedef typename Abstract::Function<true,  typename c::type>::to_volatile add_noexcept;
 			typedef typename Abstract::Function<false, typename c::type>::to_volatile remove_noexcept;
+#		else
+			typedef typename c::to_volatile remove_noexcept;
 #		endif
 	};
 
@@ -2618,6 +2624,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 			typedef typename Abstract::Function<true,  typename c::type>::to_const_volatile add_noexcept;
 			typedef typename Abstract::Function<false, typename c::type>::to_const_volatile remove_noexcept;
+#		else
+			typedef typename c::to_const_volatile remove_noexcept;
 #		endif
 	};
 
@@ -2643,6 +2651,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_lvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_lvalue remove_noexcept;
+#			else
+				typedef typename c::to_lvalue remove_noexcept;
 #			endif
 		};
 
@@ -2662,6 +2672,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_rvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_rvalue remove_noexcept;
+#			else
+				typedef typename c::to_rvalue remove_noexcept;
 #			endif
 		};
 
@@ -2691,6 +2703,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_const_lvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_const_lvalue remove_noexcept;
+#			else
+				typedef typename c::to_const_lvalue remove_noexcept;
 #			endif
 		};
 
@@ -2718,6 +2732,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_const_rvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_const_rvalue remove_noexcept;
+#			else
+				typedef typename c::to_const_rvalue remove_noexcept;
 #			endif
 		};
 
@@ -2747,6 +2763,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_volatile_lvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_volatile_lvalue remove_noexcept;
+#			else
+				typedef typename c::to_volatile_lvalue remove_noexcept;
 #			endif
 		};
 
@@ -2774,6 +2792,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_volatile_rvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_volatile_rvalue remove_noexcept;
+#			else
+				typedef typename c::to_volatile_rvalue remove_noexcept;
 #			endif
 		};
 
@@ -2808,6 +2828,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_const_volatile_lvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_const_volatile_lvalue remove_noexcept;
+#			else
+				typedef typename c::to_const_volatile_lvalue remove_noexcept;
 #			endif
 		};
 
@@ -2841,6 +2863,8 @@ namespace Zeta {namespace ZetaDetail {namespace Type {namespace Mixins {
 #			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
 				typedef typename Abstract::Function<true,  typename c::type>::to_const_volatile_rvalue add_noexcept;
 				typedef typename Abstract::Function<false, typename c::type>::to_const_volatile_rvalue remove_noexcept;
+#			else
+				typedef typename c::to_const_volatile_rvalue remove_noexcept;
 #			endif
 		};
 
@@ -4546,6 +4570,7 @@ namespace Zeta {
 			typedef typename Type<typename Type::remove_const_volatile_this>::flow remove_const_volatile_this;
 			typedef typename Type<typename Type::remove_indirection	       >::flow remove_indirection;
 			typedef typename Type<typename Type::remove_member_pointer     >::flow remove_member_pointer;
+			typedef typename Type<typename Type::remove_noexcept	       >::flow remove_noexcept;
 			typedef typename Type<typename Type::remove_pointer	       >::flow remove_pointer;
 			typedef typename Type<typename Type::remove_reference	       >::flow remove_reference;
 			typedef typename Type<typename Type::remove_this	       >::flow remove_this;
@@ -4584,9 +4609,8 @@ namespace Zeta {
 				typedef typename Type<typename Type::to_volatile_rvalue	      >::flow to_volatile_rvalue;
 #			endif
 
-#			if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
-				typedef typename Type<typename Type::add_noexcept   >::flow add_noexcept;
-				typedef typename Type<typename Type::remove_noexcept>::flow remove_noexcept;
+#			if Z_HAS_MEMBER(Type, add_noexcept)
+				typedef typename Type<typename Type::add_noexcept>::flow add_noexcept;
 #			endif
 
 #			if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
@@ -4818,6 +4842,7 @@ namespace Zeta {
 	template <class t> struct TypeRemoveConstVolatileThis {typedef typename Type<t>::remove_const_volatile_this type;};
 	template <class t> struct TypeRemoveIndirection	      {typedef typename Type<t>::remove_indirection	    type;};
 	template <class t> struct TypeRemoveMemberPointer     {typedef typename Type<t>::remove_member_pointer	    type;};
+	template <class t> struct TypeRemoveNoexcept	      {typedef typename Type<t>::remove_noexcept	    type;};
 	template <class t> struct TypeRemoveReference	      {typedef typename Type<t>::remove_reference	    type;};
 	template <class t> struct TypeRemoveThis	      {typedef typename Type<t>::remove_this		    type;};
 	template <class t> struct TypeRemoveVolatile	      {typedef typename Type<t>::remove_volatile	    type;};
@@ -4859,9 +4884,8 @@ namespace Zeta {
 		template <class t> struct TypeToVolatileRValue	     {typedef typename Type<t>::to_volatile_rvalue	  type;};
 #	endif
 
-#	if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
-		template <class t> struct TypeAddNoexcept    {typedef typename Type<t>::add_noexcept	type;};
-		template <class t> struct TypeRemoveNoexcept {typedef typename Type<t>::remove_noexcept type;};
+#	if Z_HAS(TypeAddNoexcept)
+		template <class t> struct TypeAddNoexcept {typedef typename Type<t>::add_noexcept type;};
 #	endif
 
 #	if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
@@ -5127,6 +5151,7 @@ namespace Zeta {
 		Z_z_TRANSFORM(remove_const_volatile_this)
 		Z_z_TRANSFORM(remove_indirection	)
 		Z_z_TRANSFORM(remove_member_pointer	)
+		Z_z_TRANSFORM(remove_noexcept		)
 
 		template <class t> using type_remove_pointer = typename TypeRemovePointer<t>::type;
 		template <class t> using      remove_pointer = typename TypeRemovePointer<t>::type;
@@ -5173,9 +5198,8 @@ namespace Zeta {
 			Z_z_TRANSFORM(to_volatile_rvalue       )
 #		endif
 
-#		if Z_DIALECT_HAS(CPP17, NOEXCEPT_AS_PART_OF_THE_FUNCTION_TYPE)
-			Z_z_TRANSFORM(add_noexcept   )
-			Z_z_TRANSFORM(remove_noexcept)
+#		if Z_HAS(type_add_noexcept)
+			Z_z_TRANSFORM(add_noexcept)
 #		endif
 
 #		if Z_DIALECT_HAS(CPP11, RVALUE_REFERENCE)
