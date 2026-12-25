@@ -48,6 +48,7 @@ namespace Zeta {struct OpaqueMemberFunctionPointer {
 
 	zchar value[maximum_size];
 
+	Z_INLINE OpaqueMemberFunctionPointer() Z_NOTHROW Z_DEFAULTED({})
 
 #	if Z_DIALECT_HAS(CPP11, DEFAULT_TEMPLATE_ARGUMENTS_FOR_FUNCTION_TEMPLATE)
 		//------------------------------------------------------------------.
