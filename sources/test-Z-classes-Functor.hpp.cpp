@@ -99,6 +99,20 @@ struct MixedDerived : Mixed {
 		{return value * 10 + left;}
 };
 
+struct Qualified {
+	int lvalue() &
+		{return 1;}
+
+	int rvalue() &&
+		{return 2;}
+
+	int const_rvalue() const &&
+		{return 3;}
+
+	int volatile_value() volatile
+		{return 4;}
+};
+
 static int add(int a, int b)
 	{return a + b;}
 
@@ -236,6 +250,18 @@ int main()
 		Mixed, int (Mixed::*)()>(&mixed, opaque_get_left);
 	CHECK(direct_get_left());
 	CHECK(direct_get_left() == 4);
+
+	// Qualified member functions.
+	Qualified qualified;
+	Functor<int()> qualified_lvalue(&qualified, &Qualified::lvalue);
+	Functor<int()> qualified_rvalue(&qualified, &Qualified::rvalue);
+	Functor<int()> qualified_const_rvalue(&qualified, &Qualified::const_rvalue);
+	Functor<int()> qualified_volatile(&qualified, &Qualified::volatile_value);
+
+	CHECK(qualified_lvalue() == 1);
+	CHECK(qualified_rvalue() == 2);
+	CHECK(qualified_const_rvalue() == 3);
+	CHECK(qualified_volatile() == 4);
 
 	// Return by value and class arguments.
 	Functor<Result(int, double)> result_functor(

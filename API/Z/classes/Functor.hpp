@@ -104,12 +104,18 @@ Released under the terms of the GNU Lesser General Public License v3. */
 			static r call_member_function(const Functor *functor, to_forwardable<p>... arguments)
 				{
 				typedef typename TernaryType<
-					Type<o>::is_void, typename Type<m>::class_type, typename Type<o>::to_unqualified
+					Type<o>::is_void,
+					typename Type<m>::class_type, typename Type<o>::to_unqualified
 				>::type Object;
 
-				return (static_cast<Object *>(
-					functor->target.object_and_member_function.object)->*static_cast<m>(
-					functor->target.object_and_member_function.function))
+				typedef typename TernaryType<
+					Type<m>::flow::to_function::is_rvalue,
+					Object &&, Object &
+				>::type ObjectReference;
+
+				return ((static_cast<ObjectReference>(*static_cast<Object *>(
+					functor->target.object_and_member_function.object))).*
+					static_cast<m>(functor->target.object_and_member_function.function))
 						(arguments...);
 				}
 
